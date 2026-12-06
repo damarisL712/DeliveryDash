@@ -78,3 +78,14 @@ def calculate_average_rating(ratings):
 
     # Round the result to two decimal places.
     return round(average, 2)
+
+def update_time(time_remaining, time_passed):
+    # Subtract the amount of time that has passed.
+    new_time = time_remaining - time_passed
+
+    # Do not allow the timer to go below zero.
+    if new_time < 0:
+        return 0
+
+    # Return the updated time.
+    return new_time

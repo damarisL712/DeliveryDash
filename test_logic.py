@@ -4,6 +4,8 @@ from logic import can_deliver_package
 from logic import calculate_score
 from logic import calculate_delivery_rating
 from logic import calculate_average_rating
+from logic import update_time
+
 ##------ Player movement ------#
 
 def test_move_player_right():
@@ -227,3 +229,25 @@ def test_average_rating_no_deliveries():
     result = calculate_average_rating(ratings)
 
     assert result == 0.0
+
+##------ Countdown Timer Logic ------##
+def test_update_time_decreases_timer():
+    # Start with 30 seconds and subtract 5 seconds.
+    result = update_time(30, 5)
+
+    assert result == 25
+
+
+def test_update_time_reaches_zero():
+    # Subtracting the exact remaining time should return zero.
+    result = update_time(5, 5)
+
+    assert result == 0
+
+
+def test_update_time_does_not_go_below_zero():
+    # The timer should never become negative.
+    result = update_time(3, 5)
+
+    assert result == 0
+    
