@@ -67,3 +67,14 @@ def calculate_delivery_rating(time_remaining, time_limit):
         return 2
     else:
         return 1
+
+def calculate_average_rating(ratings):
+    # Return 0 if there are no delivery ratings yet.
+    if len(ratings) == 0:
+        return 0.0
+
+    # Calculate the average rating.
+    average = sum(ratings) / len(ratings)
+
+    # Round the result to two decimal places.
+    return round(average, 2)

@@ -3,7 +3,7 @@ from logic import can_pick_up_package
 from logic import can_deliver_package
 from logic import calculate_score
 from logic import calculate_delivery_rating
-
+from logic import calculate_average_rating
 ##------ Player movement ------#
 
 def test_move_player_right():
@@ -199,3 +199,31 @@ def test_one_star_delivery_rating():
     result = calculate_delivery_rating(5, 30)
 
     assert result == 1
+
+##------ Overall Driver Rating ------##
+def test_average_rating_multiple_deliveries():
+    # Calculate the average of several delivery ratings.
+    ratings = [5, 4, 5]
+
+    result = calculate_average_rating(ratings)
+
+    # The average should be rounded to two decimal places.
+    assert result == 4.67
+
+
+def test_average_rating_one_delivery():
+    # A single rating should return that same rating.
+    ratings = [5]
+
+    result = calculate_average_rating(ratings)
+
+    assert result == 5.0
+
+
+def test_average_rating_no_deliveries():
+    # No completed deliveries should give a rating of 0.
+    ratings = []
+
+    result = calculate_average_rating(ratings)
+
+    assert result == 0.0
