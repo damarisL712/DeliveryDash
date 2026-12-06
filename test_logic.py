@@ -43,3 +43,24 @@ def test_move_player_down():
 
     # The y position should increase while x stays the same.
     assert result == {"x": 100, "y": 105}
+
+def test_player_cannot_move_past_left_boundary():
+    # Start the player at the left edge.
+    position = {"x": 0, "y": 100}
+
+    # Try to move farther left.
+    result = move_player(position, "left", 5)
+
+    # The player should stay at x = 0.
+    assert result == {"x": 0, "y": 100}
+
+
+def test_player_cannot_move_past_top_boundary():
+    # Start the player at the top edge.
+    position = {"x": 100, "y": 0}
+
+    # Try to move farther up.
+    result = move_player(position, "up", 5)
+
+    # The player should stay at y = 0.
+    assert result == {"x": 100, "y": 0}
