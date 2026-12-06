@@ -1,6 +1,6 @@
 import pygame
 
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE
 
 
 def main():
@@ -13,6 +13,9 @@ def main():
     # Set the title shown at the top of the window.
     pygame.display.set_caption("Delivery Dash")
 
+    # Set the player's starting position.
+    player = {"x": 100, "y": 100}
+
     # Keep the game running until the player closes the window.
     running = True
 
@@ -24,6 +27,13 @@ def main():
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
+
+        # Draw the player as a blue square.
+        pygame.draw.rect(
+            screen,
+            (0, 100, 255),
+            (player["x"], player["y"], PLAYER_SIZE, PLAYER_SIZE)
+        )
 
         # Update the display.
         pygame.display.flip()
