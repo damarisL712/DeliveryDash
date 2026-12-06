@@ -7,6 +7,7 @@ from logic import calculate_average_rating
 from logic import update_time
 from logic import has_won
 from logic import has_lost
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE
 
 
 ##------ Player movement ------#
@@ -76,6 +77,28 @@ def test_player_cannot_move_past_top_boundary():
 
     # The player should stay at y = 0.
     assert result == {"x": 100, "y": 0}
+
+
+def test_player_cannot_move_past_right_boundary():
+    # Start the player at the farthest valid right position.
+    position = {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 100}
+
+    # Try to move farther right.
+    result = move_player(position, "right", 5)
+
+    # The entire player should stay inside the window.
+    assert result == {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 100}
+
+
+def test_player_cannot_move_past_bottom_boundary():
+    # Start the player at the farthest valid bottom position.
+    position = {"x": 100, "y": WINDOW_HEIGHT - PLAYER_SIZE}
+
+    # Try to move farther down.
+    result = move_player(position, "down", 5)
+
+    # The entire player should stay inside the window.
+    assert result == {"x": 100, "y": WINDOW_HEIGHT - PLAYER_SIZE}
 
 
 ##------ Package pickup logic ------##
