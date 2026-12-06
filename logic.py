@@ -89,3 +89,12 @@ def update_time(time_remaining, time_passed):
 
     # Return the updated time.
     return new_time
+
+def has_won(deliveries_completed, deliveries_required):
+    # The player wins after completing the required number of deliveries.
+    return deliveries_completed >= deliveries_required
+
+
+def has_lost(time_remaining):
+    # The player loses when the timer reaches zero or below.
+    return time_remaining <= 0

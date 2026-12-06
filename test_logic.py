@@ -5,6 +5,9 @@ from logic import calculate_score
 from logic import calculate_delivery_rating
 from logic import calculate_average_rating
 from logic import update_time
+from logic import has_won
+from logic import has_lost
+
 
 ##------ Player movement ------#
 
@@ -250,4 +253,46 @@ def test_update_time_does_not_go_below_zero():
     result = update_time(3, 5)
 
     assert result == 0
-    
+
+##------ Win and Loss Condition Logic ------##
+
+def test_has_not_won_before_required_deliveries():
+    # The player has not completed enough deliveries yet.
+    result = has_won(4, 5)
+
+    assert result is False
+
+
+def test_has_won_at_required_deliveries():
+    # Completing the required number of deliveries should win the game.
+    result = has_won(5, 5)
+
+    assert result is True
+
+
+def test_has_won_above_required_deliveries():
+    # Going above the required amount should still count as a win.
+    result = has_won(6, 5)
+
+    assert result is True
+
+
+def test_has_not_lost_with_time_remaining():
+    # The player should not lose while time is still left.
+    result = has_lost(10)
+
+    assert result is False
+
+
+def test_has_lost_when_time_reaches_zero():
+    # The game should be lost when no time remains.
+    result = has_lost(0)
+
+    assert result is True
+
+
+def test_has_lost_if_time_is_negative():
+    # Negative time should also count as a loss.
+    result = has_lost(-1)
+
+    assert result is True
