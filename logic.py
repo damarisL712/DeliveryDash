@@ -35,3 +35,15 @@ def can_pick_up_package(player, package, carrying):
 
     # Otherwise, the package cannot be picked up.
     return False
+
+def can_deliver_package(player, destination, carrying):
+    # The player cannot deliver anything if they are not carrying a package.
+    if not carrying:
+        return False
+
+    # Allow delivery when the player is at the correct destination.
+    if player == destination:
+        return True
+
+    # Otherwise, the delivery cannot be completed.
+    return False

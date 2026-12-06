@@ -1,7 +1,8 @@
 from logic import move_player
 from logic import move_player, can_pick_up_package
+from logic import move_player, can_pick_up_package, can_deliver_package
 
-##------ Player movement
+##------ Player movement ------#
 
 def test_move_player_right():
     # Start the player at a known position.
@@ -46,7 +47,7 @@ def test_move_player_down():
     # The y position should increase while x stays the same.
     assert result == {"x": 100, "y": 105}
 
-##------ Boundary Test
+##------ Boundary Test ------##
 
 def test_player_cannot_move_past_left_boundary():
     # Start the player at the left edge.
@@ -70,7 +71,7 @@ def test_player_cannot_move_past_top_boundary():
     assert result == {"x": 100, "y": 0}
 
 
-##------ Package pickup logic
+##------ Package pickup logic ------##
 
 def test_can_pick_up_package_when_player_is_on_package():
     # Player and package are at the same position.
@@ -103,4 +104,40 @@ def test_cannot_pick_up_package_when_already_carrying():
     # The player is already carrying another package.
     result = can_pick_up_package(player, package, True)
 
+    assert result is False
+
+##------ Delivery Logic ------##
+def test_can_deliver_package_at_correct_destination():
+    # Player is at the correct delivery location.
+    player = {"x": 300, "y": 200}
+    destination = {"x": 300, "y": 200}
+
+    # The player is carrying a package.
+    result = can_deliver_package(player, destination, True)
+
+    # The delivery should be allowed.
+    assert result is True
+
+
+def test_cannot_deliver_without_package():
+    # Player is at the correct delivery location.
+    player = {"x": 300, "y": 200}
+    destination = {"x": 300, "y": 200}
+
+    # The player is not carrying a package.
+    result = can_deliver_package(player, destination, False)
+
+    # The delivery should not be allowed.
+    assert result is False
+
+
+def test_cannot_deliver_at_wrong_destination():
+    # Player is not at the delivery location.
+    player = {"x": 100, "y": 100}
+    destination = {"x": 300, "y": 200}
+
+    # The player is carrying a package.
+    result = can_deliver_package(player, destination, True)
+
+    # The delivery should not be allowed.
     assert result is False
