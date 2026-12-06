@@ -2,6 +2,7 @@ from logic import move_player
 from logic import can_pick_up_package
 from logic import can_deliver_package
 from logic import calculate_score
+from logic import calculate_delivery_rating
 
 ##------ Player movement ------#
 
@@ -163,3 +164,38 @@ def test_score_with_five_deliveries():
     result = calculate_score(5)
 
     assert result == 500
+
+##------ Delivery Star Rating System ------##
+def test_five_star_delivery_rating():
+    # A very fast delivery should earn 5 stars.
+    result = calculate_delivery_rating(24, 30)
+
+    assert result == 5
+
+
+def test_four_star_delivery_rating():
+    # A good delivery should earn 4 stars.
+    result = calculate_delivery_rating(18, 30)
+
+    assert result == 4
+
+
+def test_three_star_delivery_rating():
+    # An average delivery should earn 3 stars.
+    result = calculate_delivery_rating(12, 30)
+
+    assert result == 3
+
+
+def test_two_star_delivery_rating():
+    # A slower delivery should earn 2 stars.
+    result = calculate_delivery_rating(6, 30)
+
+    assert result == 2
+
+
+def test_one_star_delivery_rating():
+    # A very slow delivery should earn 1 star.
+    result = calculate_delivery_rating(5, 30)
+
+    assert result == 1

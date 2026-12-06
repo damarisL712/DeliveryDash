@@ -51,3 +51,19 @@ def can_deliver_package(player, destination, carrying):
 def calculate_score(deliveries_completed):
     # Each completed delivery is worth 100 points.
     return deliveries_completed * 100
+
+def calculate_delivery_rating(time_remaining, time_limit):
+    # Find what percentage of the delivery time is still remaining.
+    time_percentage = time_remaining / time_limit
+
+    # Give more stars for faster deliveries.
+    if time_percentage >= 0.80:
+        return 5
+    elif time_percentage >= 0.60:
+        return 4
+    elif time_percentage >= 0.40:
+        return 3
+    elif time_percentage >= 0.20:
+        return 2
+    else:
+        return 1
