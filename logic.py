@@ -47,3 +47,7 @@ def can_deliver_package(player, destination, carrying):
 
     # Otherwise, the delivery cannot be completed.
     return False
+
+def calculate_score(deliveries_completed):
+    # Each completed delivery is worth 100 points.
+    return deliveries_completed * 100

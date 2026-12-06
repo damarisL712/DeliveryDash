@@ -1,6 +1,7 @@
 from logic import move_player
-from logic import move_player, can_pick_up_package
-from logic import move_player, can_pick_up_package, can_deliver_package
+from logic import can_pick_up_package
+from logic import can_deliver_package
+from logic import calculate_score
 
 ##------ Player movement ------#
 
@@ -141,3 +142,24 @@ def test_cannot_deliver_at_wrong_destination():
 
     # The delivery should not be allowed.
     assert result is False
+
+##------ Scoring System ------##
+def test_score_with_zero_deliveries():
+    # No completed deliveries should give zero points.
+    result = calculate_score(0)
+
+    assert result == 0
+
+
+def test_score_with_one_delivery():
+    # One completed delivery should give 100 points.
+    result = calculate_score(1)
+
+    assert result == 100
+
+
+def test_score_with_five_deliveries():
+    # Five completed deliveries should give 500 points.
+    result = calculate_score(5)
+
+    assert result == 500
