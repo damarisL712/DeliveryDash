@@ -23,3 +23,15 @@ def move_player(position, direction, speed):
 
     # Return a new position dictionary.
     return {"x": x, "y": y}
+
+def can_pick_up_package(player, package, carrying):
+    # Do not allow another pickup if the player already has a package.
+    if carrying:
+        return False
+
+    # Allow pickup when the player and package are at the same position.
+    if player == package:
+        return True
+
+    # Otherwise, the package cannot be picked up.
+    return False

@@ -1,5 +1,7 @@
 from logic import move_player
+from logic import move_player, can_pick_up_package
 
+##------ Player movement
 
 def test_move_player_right():
     # Start the player at a known position.
@@ -44,6 +46,8 @@ def test_move_player_down():
     # The y position should increase while x stays the same.
     assert result == {"x": 100, "y": 105}
 
+##------ Boundary Test
+
 def test_player_cannot_move_past_left_boundary():
     # Start the player at the left edge.
     position = {"x": 0, "y": 100}
@@ -64,3 +68,39 @@ def test_player_cannot_move_past_top_boundary():
 
     # The player should stay at y = 0.
     assert result == {"x": 100, "y": 0}
+
+
+##------ Package pickup logic
+
+def test_can_pick_up_package_when_player_is_on_package():
+    # Player and package are at the same position.
+    player = {"x": 100, "y": 100}
+    package = {"x": 100, "y": 100}
+
+    # The player is not already carrying a package.
+    result = can_pick_up_package(player, package, False)
+
+    # The pickup should be allowed.
+    assert result is True
+
+
+def test_cannot_pick_up_package_when_player_is_not_on_package():
+    # Player and package are in different positions.
+    player = {"x": 100, "y": 100}
+    package = {"x": 200, "y": 200}
+
+    # The pickup should not be allowed.
+    result = can_pick_up_package(player, package, False)
+
+    assert result is False
+
+
+def test_cannot_pick_up_package_when_already_carrying():
+    # Player is standing on the package.
+    player = {"x": 100, "y": 100}
+    package = {"x": 100, "y": 100}
+
+    # The player is already carrying another package.
+    result = can_pick_up_package(player, package, True)
+
+    assert result is False
