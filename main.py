@@ -1,6 +1,7 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
 from logic import move_player
+from graphics import draw_player, draw_package, draw_destination
 
 
 def main():
@@ -18,6 +19,12 @@ def main():
 
     # Set the player's starting position.
     player = {"x": 100, "y": 100}
+
+    # Set the package pickup location.
+    package = {"x": 300, "y": 200}
+
+    # Set the delivery destination.
+    destination = {"x": 600, "y": 400}
 
     # Keep the game running until the player closes the window.
     running = True
@@ -50,12 +57,10 @@ def main():
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
 
-        # Draw the player as a blue square.
-        pygame.draw.rect(
-            screen,
-            (0, 100, 255),
-            (player["x"], player["y"], PLAYER_SIZE, PLAYER_SIZE)
-        )
+        # Draw the player, package, and delivery destination.
+        draw_player(screen, player)
+        draw_package(screen, package)
+        draw_destination(screen, destination)   
 
         # Update the display.
         pygame.display.flip()
