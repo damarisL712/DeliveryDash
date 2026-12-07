@@ -30,6 +30,9 @@ def main():
     # The player starts without a package.
     carrying = False
 
+    # The package starts available for pickup.
+    package_available = True
+
     # Keep the game running until the player closes the window.
     running = True
 
@@ -59,9 +62,10 @@ def main():
             player = move_player(player, "down", PLAYER_SPEED)
 
         # Check whether the player can pick up the package.
-        if can_pick_up_package(player, package, carrying):
+        if package_available and can_pick_up_package(player, package, carrying):
             carrying = True
-            
+            package_available = False
+
         # Check whether the player can deliver the package.
         if can_deliver_package(player, destination, carrying):
             carrying = False
@@ -72,10 +76,10 @@ def main():
         # Draw the player
         draw_player(screen, player)
 
-        # Only draw the package if the player has not picked it up yet.
-        if not carrying: 
+        # Only draw the package while it is still available for pickup.
+        if package_available:
             draw_package(screen, package)
-        
+
         # Draw the delivery destination.
         draw_destination(screen, destination)   
 
