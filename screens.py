@@ -1,6 +1,11 @@
 import pygame
 
 
+import pygame
+
+from constants import WINDOW_WIDTH
+
+
 def draw_game_over_screen(screen, score, deliveries_completed):
     # Fill the screen with a dark background.
     screen.fill((40, 40, 40))
@@ -51,10 +56,21 @@ def draw_game_over_screen(screen, score, deliveries_completed):
         (255, 255, 255)
     )
 
-    # Draw everything near the center of the screen.
-    screen.blit(title_text, (250, 150))
-    screen.blit(reason_text, (300, 230))
-    screen.blit(score_text, (320, 290))
-    screen.blit(deliveries_text, (270, 340))
-    screen.blit(restart_text, (260, 420))
-    screen.blit(quit_text, (275, 470))
+    # Find the horizontal center of the game window.
+    center_x = WINDOW_WIDTH // 2
+
+    # Center each line of text.
+    title_rect = title_text.get_rect(center=(center_x, 170))
+    reason_rect = reason_text.get_rect(center=(center_x, 250))
+    score_rect = score_text.get_rect(center=(center_x, 310))
+    deliveries_rect = deliveries_text.get_rect(center=(center_x, 360))
+    restart_rect = restart_text.get_rect(center=(center_x, 440))
+    quit_rect = quit_text.get_rect(center=(center_x, 490))
+
+    # Draw all text using the centered positions.
+    screen.blit(title_text, title_rect)
+    screen.blit(reason_text, reason_rect)
+    screen.blit(score_text, score_rect)
+    screen.blit(deliveries_text, deliveries_rect)
+    screen.blit(restart_text, restart_rect)
+    screen.blit(quit_text, quit_rect)
