@@ -77,18 +77,44 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-        # Show the game over screen if time has run out.
         if game_over:
+            # Draw the Game Over screen.
             draw_game_over_screen(screen, score, deliveries_completed)
             pygame.display.flip()
 
-            # Check for restart or quit input.
+            # Check which keys are being pressed.
             keys = pygame.key.get_pressed()
 
+            # Quit the game with ESC.
             if keys[pygame.K_ESCAPE]:
                 running = False
 
-            # Skip the normal gameplay while on the game over screen.
+            # Restart the game with R.
+            if keys[pygame.K_r]:
+                # Reset the player position.
+                player = {"x": 100, "y": 100}
+
+                # Start again with the first delivery.
+                current_delivery = 0
+                package = package_locations[current_delivery]
+                destination = destination_locations[current_delivery]
+
+                # Reset package state.
+                carrying = False
+                package_available = True
+
+                # Reset progress.
+                deliveries_completed = 0
+                score = 0
+
+                # Reset the timer.
+                time_remaining = 90
+                last_timer_update = pygame.time.get_ticks()
+
+                # Leave the Game Over screen.
+                game_over = False
+
+            # Skip normal gameplay while the Game Over screen is active.
             continue
         
         # Check which keyboard keys are currently being held down.
