@@ -21,11 +21,30 @@ def main():
     # Set the player's starting position.
     player = {"x": 100, "y": 100}
 
-    # Set the package pickup location.
-    package = {"x": 300, "y": 200}
+    # Store the package pickup locations.
+    package_locations = [
+        {"x": 300, "y": 200},
+        {"x": 150, "y": 450},
+        {"x": 500, "y": 150},
+        {"x": 650, "y": 300},
+        {"x": 250, "y": 500}
+    ]
 
-    # Set the delivery destination.
-    destination = {"x": 600, "y": 400}
+    # Store the delivery destination locations.
+    destination_locations = [
+        {"x": 600, "y": 400},
+        {"x": 500, "y": 100},
+        {"x": 100, "y": 400},
+        {"x": 300, "y": 100},
+        {"x": 650, "y": 500}
+    ]
+
+    # Start with the first delivery.
+    current_delivery = 0
+
+    # Set the first package and destination.
+    package = package_locations[current_delivery]
+    destination = destination_locations[current_delivery]
 
     # The player starts without a package.
     carrying = False
@@ -86,6 +105,17 @@ def main():
             # show the updated delivery count and score in the terminal to show it works
             print("Deliveries:", deliveries_completed)
             print("Score:", score)
+
+            # Move to the next delivery if there are still deliveries remaining.
+            if deliveries_completed < 5:
+                current_delivery += 1
+
+                # Set the next package and destination.
+                package = package_locations[current_delivery]
+                destination = destination_locations[current_delivery]
+
+                # Make the next package available for pickup.
+                package_available = True
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
