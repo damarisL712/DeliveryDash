@@ -1,4 +1,4 @@
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -29,12 +29,20 @@ def can_pick_up_package(player, package, carrying):
     if carrying:
         return False
 
-    # Allow pickup when the player and package are at the same position.
-    if player == package:
-        return True
+    # Check whether the player overlaps the package horizontally.
+    horizontal_overlap = (
+        player["x"] < package["x"] + PACKAGE_SIZE
+        and player["x"] + PLAYER_SIZE > package["x"]
+    )
 
-    # Otherwise, the package cannot be picked up.
-    return False
+    # Check whether the player overlaps the package vertically.
+    vertical_overlap = (
+        player["y"] < package["y"] + PACKAGE_SIZE
+        and player["y"] + PLAYER_SIZE > package["y"]
+    )
+
+    # Pickup is allowed when the player overlaps the package.
+    return horizontal_overlap and vertical_overlap
 
 def can_deliver_package(player, destination, carrying):
     # The player cannot deliver anything if they are not carrying a package.

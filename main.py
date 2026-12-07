@@ -1,7 +1,8 @@
 import pygame
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
-from logic import move_player
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
+from logic import move_player, can_pick_up_package
 from graphics import draw_player, draw_package, draw_destination
+
 
 
 def main():
@@ -25,6 +26,9 @@ def main():
 
     # Set the delivery destination.
     destination = {"x": 600, "y": 400}
+
+    # The player starts without a package.
+    carrying = False
 
     # Keep the game running until the player closes the window.
     running = True
@@ -54,12 +58,21 @@ def main():
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
             player = move_player(player, "down", PLAYER_SPEED)
 
+        # Check whether the player can pick up the package.
+        if can_pick_up_package(player, package, carrying):
+            carrying = True
+
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
 
-        # Draw the player, package, and delivery destination.
+        # Draw the player
         draw_player(screen, player)
-        draw_package(screen, package)
+
+        # Only draw the package if the player has not picked it up yet.
+        if not carrying: 
+            draw_package(screen, package)
+        
+        # Draw the delivery destination.
         draw_destination(screen, destination)   
 
         # Update the display.
