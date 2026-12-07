@@ -1,6 +1,6 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package
+from logic import move_player, can_pick_up_package, can_deliver_package
 from graphics import draw_player, draw_package, draw_destination
 
 
@@ -61,6 +61,10 @@ def main():
         # Check whether the player can pick up the package.
         if can_pick_up_package(player, package, carrying):
             carrying = True
+            
+        # Check whether the player can deliver the package.
+        if can_deliver_package(player, destination, carrying):
+            carrying = False
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))

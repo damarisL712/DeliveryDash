@@ -10,3 +10,6 @@ PLAYER_SPEED = 5
 
 # Package size.
 PACKAGE_SIZE = 25
+
+# Delivery destination size.
+DESTINATION_SIZE = 40

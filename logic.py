@@ -1,4 +1,4 @@
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, DESTINATION_SIZE
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -45,16 +45,24 @@ def can_pick_up_package(player, package, carrying):
     return horizontal_overlap and vertical_overlap
 
 def can_deliver_package(player, destination, carrying):
-    # The player cannot deliver anything if they are not carrying a package.
+    # The player cannot deliver anything without carrying a package.
     if not carrying:
         return False
 
-    # Allow delivery when the player is at the correct destination.
-    if player == destination:
-        return True
+    # Check whether the player overlaps the destination horizontally.
+    horizontal_overlap = (
+        player["x"] < destination["x"] + DESTINATION_SIZE
+        and player["x"] + PLAYER_SIZE > destination["x"]
+    )
 
-    # Otherwise, the delivery cannot be completed.
-    return False
+    # Check whether the player overlaps the destination vertically.
+    vertical_overlap = (
+        player["y"] < destination["y"] + DESTINATION_SIZE
+        and player["y"] + PLAYER_SIZE > destination["y"]
+    )
+
+    # Delivery is allowed when the player overlaps the destination.
+    return horizontal_overlap and vertical_overlap
 
 def calculate_score(deliveries_completed):
     # Each completed delivery is worth 100 points.

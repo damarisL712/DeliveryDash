@@ -172,6 +172,17 @@ def test_cannot_deliver_at_wrong_destination():
     # The delivery should not be allowed.
     assert result is False
 
+def test_can_deliver_when_player_overlaps_destination():
+    # The player overlaps part of the delivery destination.
+    player = {"x": 580, "y": 400}
+    destination = {"x": 600, "y": 400}
+
+    # The player is carrying a package.
+    result = can_deliver_package(player, destination, True)
+
+    # Overlapping the destination should allow delivery.
+    assert result is True
+
 ##------ Scoring System ------##
 def test_score_with_zero_deliveries():
     # No completed deliveries should give zero points.
