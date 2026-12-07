@@ -1,6 +1,6 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
 from graphics import draw_player, draw_package, draw_destination
 
 
@@ -32,6 +32,12 @@ def main():
 
     # The package starts available for pickup.
     package_available = True
+
+    # Track how many deliveries have been completed.
+    deliveries_completed = 0
+
+    # Start the player's score at zero.
+    score = 0
 
     # Keep the game running until the player closes the window.
     running = True
@@ -68,7 +74,18 @@ def main():
 
         # Check whether the player can deliver the package.
         if can_deliver_package(player, destination, carrying):
+            # The player is no longer carrying the package.
             carrying = False
+
+            # Increase the completed delivery count.
+            deliveries_completed += 1
+
+            # Update the score based on completed deliveries.
+            score = calculate_score(deliveries_completed)
+
+            # show the updated delivery count and score in the terminal to show it works
+            print("Deliveries:", deliveries_completed)
+            print("Score:", score)
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
