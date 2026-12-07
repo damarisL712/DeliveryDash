@@ -29,7 +29,7 @@ def draw_destination(screen, destination):
     )
 
 
-def draw_hud(screen, score, deliveries_completed):
+def draw_hud(screen, score, deliveries_completed, time_remaining):
     # Create the font used for the game information.
     font = pygame.font.Font(None, 32)
 
@@ -47,8 +47,18 @@ def draw_hud(screen, score, deliveries_completed):
         (0, 0, 0)
     )
 
+    # Create the timer text.
+    timer_text = font.render(
+        f"Time: {time_remaining}",
+        True,
+        (0, 0, 0)
+    )
+
+    # Draw the timer.
+    screen.blit(timer_text, (20, 20))
+
     # Draw the score near the top-left corner.
-    screen.blit(score_text, (20, 20))
+    screen.blit(score_text, (180, 20))
 
     # Draw the delivery count beside the score.
-    screen.blit(deliveries_text, (180, 20))
+    screen.blit(deliveries_text, (340, 20))

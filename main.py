@@ -1,6 +1,6 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time
 from graphics import draw_player, draw_package, draw_destination, draw_hud
 
 
@@ -57,6 +57,12 @@ def main():
 
     # Start the player's score at zero.
     score = 0
+
+    # Start the game with 90 seconds.
+    time_remaining = 90
+
+    # Remember when the timer was last updated.
+    last_timer_update = pygame.time.get_ticks()
 
     # Keep the game running until the player closes the window.
     running = True
@@ -116,6 +122,16 @@ def main():
 
                 # Make the next package available for pickup.
                 package_available = True
+            
+            ##------ Timer ------##
+
+        # Get the current Pygame time in milliseconds.
+        current_time = pygame.time.get_ticks()
+
+        # Subtract one second after 1000 milliseconds have passed.
+        if current_time - last_timer_update >= 1000:
+            time_remaining = update_time(time_remaining, 1)
+            last_timer_update = current_time
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
@@ -131,13 +147,10 @@ def main():
         draw_destination(screen, destination)   
 
         # Draw the player's score and delivery progress.
-        draw_hud(screen, score, deliveries_completed)
+        draw_hud(screen, score, deliveries_completed, time_remaining)
 
         # Update the display.
         pygame.display.flip()
-
-        # Draw the player's score and delivery progress.
-        draw_hud(screen, score, deliveries_completed)
 
         # Limit the game to 60 frames per second.
         clock.tick(60)
