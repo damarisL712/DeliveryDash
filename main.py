@@ -1,6 +1,6 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time, has_lost
 from graphics import draw_player, draw_package, draw_destination, draw_hud
 
 
@@ -59,7 +59,7 @@ def main():
     score = 0
 
     # Start the game with 90 seconds.
-    time_remaining = 90
+    time_remaining = 5
 
     # Remember when the timer was last updated.
     last_timer_update = pygame.time.get_ticks()
@@ -132,6 +132,10 @@ def main():
         if current_time - last_timer_update >= 1000:
             time_remaining = update_time(time_remaining, 1)
             last_timer_update = current_time
+
+        # End the game if the timer reaches zero.
+        if has_lost(time_remaining):
+            running = False
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
