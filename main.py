@@ -1,8 +1,8 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time, has_lost
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time, has_lost, has_won
 from graphics import draw_player, draw_package, draw_destination, draw_hud
-from screens import draw_game_over_screen
+from screens import draw_game_over_screen, draw_win_screen
 
 
 
@@ -60,7 +60,7 @@ def main():
     score = 0
 
     # Start the game with 90 seconds.
-    time_remaining = 5
+    time_remaining = 90
 
     # Remember when the timer was last updated.
     last_timer_update = pygame.time.get_ticks()
@@ -70,6 +70,9 @@ def main():
 
     # Track whether the game is over.
     game_over = False
+
+    # Track whether the player has won.
+    game_won = False
 
     while running:
         # Check for events like closing the window.
@@ -116,7 +119,41 @@ def main():
 
             # Skip normal gameplay while the Game Over screen is active.
             continue
-        
+
+        # Show the win screen after all five deliveries are completed.
+        if game_won:
+            draw_win_screen(screen, score)
+            pygame.display.flip()
+
+            keys = pygame.key.get_pressed()
+
+            # Quit the game with ESC.
+            if keys[pygame.K_ESCAPE]:
+                running = False
+
+            # Restart the game with R.
+            if keys[pygame.K_r]:
+                player = {"x": 100, "y": 100}
+
+                current_delivery = 0
+                package = package_locations[current_delivery]
+                destination = destination_locations[current_delivery]
+
+                carrying = False
+                package_available = True
+
+                deliveries_completed = 0
+                score = 0
+
+                time_remaining = 90
+                last_timer_update = pygame.time.get_ticks()
+
+                game_won = False
+                game_over = False
+
+            # Skip normal gameplay while the win screen is active.
+            continue
+
         # Check which keyboard keys are currently being held down.
         keys = pygame.key.get_pressed()
 
@@ -152,9 +189,9 @@ def main():
             # Update the score based on completed deliveries.
             score = calculate_score(deliveries_completed)
 
-            # show the updated delivery count and score in the terminal to show it works
-            print("Deliveries:", deliveries_completed)
-            print("Score:", score)
+            # Check whether the player has completed all required deliveries.
+            if has_won(deliveries_completed, 5):
+                game_won = True
 
             # Move to the next delivery if there are still deliveries remaining.
             if deliveries_completed < 5:

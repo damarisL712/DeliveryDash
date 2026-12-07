@@ -74,3 +74,51 @@ def draw_game_over_screen(screen, score, deliveries_completed):
     screen.blit(deliveries_text, deliveries_rect)
     screen.blit(restart_text, restart_rect)
     screen.blit(quit_text, quit_rect)
+
+def draw_win_screen(screen, score):
+    # Fill the screen with a dark background.
+    screen.fill((40, 40, 40))
+
+    # Create fonts.
+    title_font = pygame.font.Font(None, 64)
+    text_font = pygame.font.Font(None, 36)
+
+    # Create the win screen text.
+    title_text = title_font.render(
+        "YOU WIN!",
+        True,
+        (255, 255, 255)
+    )
+
+    score_text = text_font.render(
+        f"Final Score: {score}",
+        True,
+        (255, 255, 255)
+    )
+
+    restart_text = text_font.render(
+        "Press R to Restart",
+        True,
+        (255, 255, 255)
+    )
+
+    quit_text = text_font.render(
+        "Press ESC to Quit",
+        True,
+        (255, 255, 255)
+    )
+
+    # Find the horizontal center of the game window.
+    center_x = WINDOW_WIDTH // 2
+
+    # Center the text.
+    title_rect = title_text.get_rect(center=(center_x, 190))
+    score_rect = score_text.get_rect(center=(center_x, 290))
+    restart_rect = restart_text.get_rect(center=(center_x, 400))
+    quit_rect = quit_text.get_rect(center=(center_x, 450))
+
+    # Draw the text.
+    screen.blit(title_text, title_rect)
+    screen.blit(score_text, score_rect)
+    screen.blit(restart_text, restart_rect)
+    screen.blit(quit_text, quit_rect)
