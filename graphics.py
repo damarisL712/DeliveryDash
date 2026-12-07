@@ -27,3 +27,28 @@ def draw_destination(screen, destination):
         (0, 180, 80),
         (destination["x"], destination["y"], 40, 40)
     )
+
+
+def draw_hud(screen, score, deliveries_completed):
+    # Create the font used for the game information.
+    font = pygame.font.Font(None, 32)
+
+    # Create the score text.
+    score_text = font.render(
+        f"Score: {score}",
+        True,
+        (0, 0, 0)
+    )
+
+    # Create the delivery progress text.
+    deliveries_text = font.render(
+        f"Deliveries: {deliveries_completed}/5",
+        True,
+        (0, 0, 0)
+    )
+
+    # Draw the score near the top-left corner.
+    screen.blit(score_text, (20, 20))
+
+    # Draw the delivery count beside the score.
+    screen.blit(deliveries_text, (180, 20))

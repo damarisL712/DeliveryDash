@@ -1,7 +1,7 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
-from graphics import draw_player, draw_package, draw_destination
+from graphics import draw_player, draw_package, draw_destination, draw_hud
 
 
 
@@ -130,8 +130,14 @@ def main():
         # Draw the delivery destination.
         draw_destination(screen, destination)   
 
+        # Draw the player's score and delivery progress.
+        draw_hud(screen, score, deliveries_completed)
+
         # Update the display.
         pygame.display.flip()
+
+        # Draw the player's score and delivery progress.
+        draw_hud(screen, score, deliveries_completed)
 
         # Limit the game to 60 frames per second.
         clock.tick(60)
