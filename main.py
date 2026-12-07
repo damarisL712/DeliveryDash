@@ -2,6 +2,7 @@ import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time, has_lost
 from graphics import draw_player, draw_package, draw_destination, draw_hud
+from screens import draw_game_over_screen
 
 
 
@@ -67,11 +68,28 @@ def main():
     # Keep the game running until the player closes the window.
     running = True
 
+    # Track whether the game is over.
+    game_over = False
+
     while running:
         # Check for events like closing the window.
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+
+        # Show the game over screen if time has run out.
+        if game_over:
+            draw_game_over_screen(screen, score, deliveries_completed)
+            pygame.display.flip()
+
+            # Check for restart or quit input.
+            keys = pygame.key.get_pressed()
+
+            if keys[pygame.K_ESCAPE]:
+                running = False
+
+            # Skip the normal gameplay while on the game over screen.
+            continue
         
         # Check which keyboard keys are currently being held down.
         keys = pygame.key.get_pressed()
@@ -133,9 +151,9 @@ def main():
             time_remaining = update_time(time_remaining, 1)
             last_timer_update = current_time
 
-        # End the game if the timer reaches zero.
+        # Show the game over screen until the player restarts or quits.
         if has_lost(time_remaining):
-            running = False
+            game_over = True
 
         # Fill the screen with a simple background color.
         screen.fill((220, 220, 220))
