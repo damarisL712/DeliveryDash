@@ -1,7 +1,7 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
-from graphics import draw_player, draw_package, draw_destination, draw_hud
+from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
 
 
@@ -89,6 +89,12 @@ def main():
 
     # Track whether the game has started.
     game_started = False
+
+    # Store the current delivery notification message.
+    delivery_message = ""
+
+    # Store when the notification started.
+    delivery_message_start = 0
 
     while running:
         # Check for events like closing the window.
@@ -262,6 +268,12 @@ def main():
             # Update the score based on completed deliveries.
             score = calculate_score(deliveries_completed)
 
+            # Show a delivery complete message.
+            delivery_message = "Delivery Complete!"
+
+            # Remember when the message started.
+            delivery_message_start = pygame.time.get_ticks()
+
             # Check whether the player has completed all required deliveries.
             if has_won(deliveries_completed, 5):
                 game_won = True
@@ -309,6 +321,15 @@ def main():
 
         # Draw the player's score and delivery progress.
         draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying)
+
+        # Show the delivery message for two seconds.
+        if delivery_message != "":
+            current_message_time = pygame.time.get_ticks()
+
+            if current_message_time - delivery_message_start < 2000:
+                draw_delivery_message(screen, delivery_message)
+            else:
+                delivery_message = ""
 
         # Update the display.
         pygame.display.flip()

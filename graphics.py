@@ -89,3 +89,20 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
 
     # Draw the current package status.
     screen.blit(carrying_text, (20, 55))
+
+def draw_delivery_message(screen, message):
+    # Create the font for the delivery message.
+    font = pygame.font.Font(None, 40)
+
+    # Create the message text.
+    message_text = font.render(
+        message,
+        True,
+        (0, 120, 0)
+    )
+
+    # Center the message near the top-middle of the screen.
+    message_rect = message_text.get_rect(center=(400, 100))
+
+    # Draw the message.
+    screen.blit(message_text, message_rect)
