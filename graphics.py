@@ -165,3 +165,68 @@ def draw_city_background(screen):
             (240, 220, 80),
             (397, y, 6, 40)
         )
+
+
+    # Draw buildings around the city.
+    draw_building(screen, 40, 40, 180, 140)
+    draw_building(screen, 540, 40, 180, 140)
+    draw_building(screen, 40, 420, 180, 140)
+    draw_building(screen, 540, 420, 180, 140)
+
+    # Draw trees around the map.
+    draw_tree(screen, 250, 60)
+    draw_tree(screen, 500, 80)
+    draw_tree(screen, 250, 460)
+    draw_tree(screen, 500, 470)
+
+def draw_building(screen, x, y, width, height):
+    # Draw the main building.
+    pygame.draw.rect(
+        screen,
+        (150, 160, 175),
+        (x, y, width, height)
+    )
+
+    # Draw the darker roof.
+    pygame.draw.rect(
+        screen,
+        (100, 110, 125),
+        (x, y, width, 20)
+    )
+
+    # Draw the door.
+    pygame.draw.rect(
+        screen,
+        (90, 70, 60),
+        (x + width // 2 - 10, y + height - 30, 20, 30)
+    )
+
+    # Draw windows.
+    pygame.draw.rect(
+        screen,
+        (100, 190, 230),
+        (x + 15, y + 35, 25, 25)
+    )
+
+    pygame.draw.rect(
+        screen,
+        (100, 190, 230),
+        (x + width - 40, y + 35, 25, 25)
+    )
+
+
+def draw_tree(screen, x, y):
+    # Draw the tree trunk.
+    pygame.draw.rect(
+        screen,
+        (110, 75, 40),
+        (x + 12, y + 25, 10, 20)
+    )
+
+    # Draw the tree leaves.
+    pygame.draw.circle(
+        screen,
+        (50, 140, 60),
+        (x + 17, y + 20),
+        20
+    )
