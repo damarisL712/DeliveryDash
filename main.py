@@ -308,7 +308,7 @@ def main():
         draw_destination(screen, destination)   
 
         # Draw the player's score and delivery progress.
-        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating)
+        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying)
 
         # Update the display.
         pygame.display.flip()

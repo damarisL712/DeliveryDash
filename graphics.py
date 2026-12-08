@@ -29,7 +29,7 @@ def draw_destination(screen, destination):
     )
 
 
-def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating):
+def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying):
     # Create the font used for the game information.
     font = pygame.font.Font(None, 32)
 
@@ -61,6 +61,20 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
         (0, 0, 0)
     )
 
+    # Show whether the player is currently carrying a package.
+    if carrying:
+        carrying_text = font.render(
+            "Package: Carrying",
+            True,
+            (0, 0, 0)
+        )
+    else:
+        carrying_text = font.render(
+            "Package: None",
+            True,
+            (0, 0, 0)
+        )
+
     # Draw the timer.
     screen.blit(timer_text, (20, 20))
 
@@ -72,3 +86,6 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
 
     # Draw the driver's average rating on the HUD.
     screen.blit(rating_text, (570, 20))
+
+    # Draw the current package status.
+    screen.blit(carrying_text, (20, 55))
