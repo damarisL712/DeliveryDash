@@ -2,12 +2,23 @@ import pygame
 from constants import PLAYER_SIZE
 
 
+# Load the player image.
+player_image = pygame.image.load(
+    "assets/player.png"
+)
+
+# Resize the player image to fit the game.
+player_image = pygame.transform.smoothscale(
+    player_image,
+    (PLAYER_SIZE, PLAYER_SIZE)
+)
+
+
 def draw_player(screen, player):
-    # Draw the player as a temporary blue square.
-    pygame.draw.rect(
-        screen,
-        (0, 100, 255),
-        (player["x"], player["y"], PLAYER_SIZE, PLAYER_SIZE)
+    # Draw the player sprite at the player's current position.
+    screen.blit(
+        player_image,
+        (player["x"], player["y"])
     )
 
 
