@@ -174,7 +174,7 @@ def main():
 
         # Show the win screen after all five deliveries are completed.
         if game_won:
-            draw_win_screen(screen, score)
+            draw_win_screen(screen, score, deliveries_completed, average_rating)
             pygame.display.flip()
 
             keys = pygame.key.get_pressed()

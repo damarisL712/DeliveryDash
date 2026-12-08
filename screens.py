@@ -72,52 +72,108 @@ def draw_game_over_screen(screen, score, deliveries_completed):
     screen.blit(restart_text, restart_rect)
     screen.blit(quit_text, quit_rect)
 
-def draw_win_screen(screen, score):
-    # Fill the screen with a dark background.
-    screen.fill((40, 40, 40))
+def draw_win_screen(screen, score, deliveries_completed, average_rating):
+    # Fill the screen with the same dark navy background.
+    screen.fill((23, 47, 79))
 
-    # Create fonts.
-    title_font = pygame.font.Font(None, 64)
-    text_font = pygame.font.Font(None, 36)
+    # Create fonts for the win screen.
+    title_font = pygame.font.Font(None, 72)
+    info_font = pygame.font.Font(None, 34)
+    button_font = pygame.font.Font(None, 30)
 
-    # Create the win screen text.
+    # Create the win title.
     title_text = title_font.render(
         "YOU WIN!",
         True,
-        (255, 255, 255)
+        (255, 165, 0)
     )
 
-    score_text = text_font.render(
+    # Center the title.
+    title_rect = title_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 100)
+    )
+
+    # Draw the title.
+    screen.blit(title_text, title_rect)
+
+    # Create the final score text.
+    score_text = info_font.render(
         f"Final Score: {score}",
         True,
         (255, 255, 255)
     )
 
-    restart_text = text_font.render(
-        "Press R to Restart",
+    score_rect = score_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 210)
+    )
+
+    screen.blit(score_text, score_rect)
+
+    # Create the completed deliveries text.
+    deliveries_text = info_font.render(
+        f"Deliveries Completed: {deliveries_completed}/5",
         True,
         (255, 255, 255)
     )
 
-    quit_text = text_font.render(
+    deliveries_rect = deliveries_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 260)
+    )
+
+    screen.blit(deliveries_text, deliveries_rect)
+
+    # Create the driver rating text.
+    rating_text = info_font.render(
+        f"Driver Rating: {average_rating}/5",
+        True,
+        (255, 255, 255)
+    )
+
+    rating_rect = rating_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 310)
+    )
+
+    screen.blit(rating_text, rating_rect)
+
+    # Create the restart button.
+    restart_button = pygame.Rect(
+        WINDOW_WIDTH // 2 - 140,
+        390,
+        280,
+        60
+    )
+
+    pygame.draw.rect(
+        screen,
+        (255, 165, 0),
+        restart_button,
+        border_radius=15
+    )
+
+    # Create restart text.
+    restart_text = button_font.render(
+        "Press R to Play Again",
+        True,
+        (20, 35, 55)
+    )
+
+    restart_rect = restart_text.get_rect(
+        center=restart_button.center
+    )
+
+    screen.blit(restart_text, restart_rect)
+
+    # Create quit text.
+    quit_text = button_font.render(
         "Press ESC to Quit",
         True,
-        (255, 255, 255)
+        (180, 190, 200)
     )
 
-    # Find the horizontal center of the game window.
-    center_x = WINDOW_WIDTH // 2
+    quit_rect = quit_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 500)
+    )
 
-    # Center the text.
-    title_rect = title_text.get_rect(center=(center_x, 190))
-    score_rect = score_text.get_rect(center=(center_x, 290))
-    restart_rect = restart_text.get_rect(center=(center_x, 400))
-    quit_rect = quit_text.get_rect(center=(center_x, 450))
-
-    # Draw the text.
-    screen.blit(title_text, title_rect)
-    screen.blit(score_text, score_rect)
-    screen.blit(restart_text, restart_rect)
     screen.blit(quit_text, quit_rect)
 
 
