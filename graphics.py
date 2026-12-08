@@ -14,6 +14,17 @@ player_image = pygame.transform.smoothscale(
 )
 
 
+# Load the package image.
+package_image = pygame.image.load(
+    "assets/package.png"
+)
+
+# Resize the package image so it fits the game.
+package_image = pygame.transform.smoothscale(
+    package_image,
+    (40, 40)
+)
+
 def draw_player(screen, player):
     # Draw the player sprite at the player's current position.
     screen.blit(
@@ -23,11 +34,10 @@ def draw_player(screen, player):
 
 
 def draw_package(screen, package):
-    # Draw the package as a yellow square.
-    pygame.draw.rect(
-        screen,
-        (255, 200, 0),
-        (package["x"], package["y"], 25, 25)
+    # Draw the package sprite at the package location.
+    screen.blit(
+        package_image,
+        (package["x"], package["y"])
     )
 
 
