@@ -2,7 +2,8 @@ import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
 from graphics import draw_player, draw_package, draw_destination, draw_hud
-from screens import draw_game_over_screen, draw_win_screen
+from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
+
 
 
 
@@ -86,11 +87,39 @@ def main():
     # Remember when the current delivery started.
     delivery_start_time = pygame.time.get_ticks()
 
+    # Track whether the game has started.
+    game_started = False
+
     while running:
         # Check for events like closing the window.
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+
+        # Show the start screen before gameplay begins.
+        if not game_started:
+            draw_start_screen(screen)
+            pygame.display.flip()
+
+            # Check which keys are being pressed.
+            keys = pygame.key.get_pressed()
+
+            # Start the game with SPACE.
+            if keys[pygame.K_SPACE]:
+                game_started = True
+
+                # Start the game timer when gameplay begins.
+                last_timer_update = pygame.time.get_ticks()
+
+                # Start timing the first delivery.
+                delivery_start_time = pygame.time.get_ticks()
+
+            # Quit the game with ESC.
+            if keys[pygame.K_ESCAPE]:
+                running = False
+
+            # Skip normal gameplay until SPACE is pressed.
+            continue
 
         if game_over:
             # Draw the Game Over screen.

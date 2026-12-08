@@ -122,3 +122,61 @@ def draw_win_screen(screen, score):
     screen.blit(score_text, score_rect)
     screen.blit(restart_text, restart_rect)
     screen.blit(quit_text, quit_rect)
+
+
+def draw_start_screen(screen):
+    # Fill the screen with a dark background.
+    screen.fill((40, 40, 40))
+
+    # Create fonts.
+    title_font = pygame.font.Font(None, 72)
+    text_font = pygame.font.Font(None, 36)
+
+    # Create the title text.
+    title_text = title_font.render(
+        "DELIVERY DASH",
+        True,
+        (255, 255, 255)
+    )
+
+    # Create the instructions.
+    controls_text = text_font.render(
+        "Use WASD or Arrow Keys to Move",
+        True,
+        (255, 255, 255)
+    )
+
+    goal_text = text_font.render(
+        "Complete 5 Deliveries Before Time Runs Out",
+        True,
+        (255, 255, 255)
+    )
+
+    start_text = text_font.render(
+        "Press SPACE to Start",
+        True,
+        (255, 255, 255)
+    )
+
+    quit_text = text_font.render(
+        "Press ESC to Quit",
+        True,
+        (255, 255, 255)
+    )
+
+    # Find the center of the window.
+    center_x = WINDOW_WIDTH // 2
+
+    # Center each line.
+    title_rect = title_text.get_rect(center=(center_x, 160))
+    controls_rect = controls_text.get_rect(center=(center_x, 280))
+    goal_rect = goal_text.get_rect(center=(center_x, 330))
+    start_rect = start_text.get_rect(center=(center_x, 430))
+    quit_rect = quit_text.get_rect(center=(center_x, 480))
+
+    # Draw the text.
+    screen.blit(title_text, title_rect)
+    screen.blit(controls_text, controls_rect)
+    screen.blit(goal_text, goal_rect)
+    screen.blit(start_text, start_rect)
+    screen.blit(quit_text, quit_rect)
