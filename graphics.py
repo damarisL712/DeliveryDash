@@ -1,5 +1,5 @@
 import pygame
-from constants import PLAYER_SIZE
+from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH
 
 
 # Load the player image.
@@ -7,10 +7,10 @@ player_image = pygame.image.load(
     "assets/player.png"
 )
 
-# Resize the player image to fit the game.
+# Resize the player image so it is easier to see.
 player_image = pygame.transform.smoothscale(
     player_image,
-    (PLAYER_SIZE, PLAYER_SIZE)
+    (PLAYER_SPRITE_WIDTH, PLAYER_SPRITE_HEIGHT)
 )
 
 
