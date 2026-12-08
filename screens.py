@@ -4,72 +4,107 @@ from constants import WINDOW_WIDTH
 
 
 def draw_game_over_screen(screen, score, deliveries_completed):
-    # Fill the screen with a dark background.
-    screen.fill((40, 40, 40))
+    # Fill the screen with the same dark navy background.
+    screen.fill((23, 47, 79))
 
-    # Create fonts for the title and smaller text.
-    title_font = pygame.font.Font(None, 64)
-    text_font = pygame.font.Font(None, 36)
+    # Create fonts for the game over screen.
+    title_font = pygame.font.Font(None, 72)
+    info_font = pygame.font.Font(None, 34)
+    button_font = pygame.font.Font(None, 30)
 
     # Create the game over title.
     title_text = title_font.render(
         "GAME OVER",
         True,
-        (255, 255, 255)
+        (255, 165, 0)
     )
 
-    # Create the reason text.
-    reason_text = text_font.render(
+    # Center the title.
+    title_rect = title_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 100)
+    )
+
+    # Draw the title.
+    screen.blit(title_text, title_rect)
+
+    # Create the message explaining why the game ended.
+    message_text = info_font.render(
         "Time ran out!",
         True,
         (255, 255, 255)
     )
 
-    # Create the score text.
-    score_text = text_font.render(
-        f"Score: {score}",
+    message_rect = message_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 185)
+    )
+
+    screen.blit(message_text, message_rect)
+
+    # Create the final score text.
+    score_text = info_font.render(
+        f"Final Score: {score}",
         True,
         (255, 255, 255)
     )
 
-    # Create the delivery progress text.
-    deliveries_text = text_font.render(
-        f"Deliveries: {deliveries_completed}/5",
+    score_rect = score_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 245)
+    )
+
+    screen.blit(score_text, score_rect)
+
+    # Create the completed deliveries text.
+    deliveries_text = info_font.render(
+        f"Deliveries Completed: {deliveries_completed}/5",
         True,
         (255, 255, 255)
     )
 
-    # Create the restart instruction.
-    restart_text = text_font.render(
-        "Press R to Restart",
-        True,
-        (255, 255, 255)
+    deliveries_rect = deliveries_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 295)
     )
 
-    # Create the quit instruction.
-    quit_text = text_font.render(
+    screen.blit(deliveries_text, deliveries_rect)
+
+    # Create the restart button.
+    restart_button = pygame.Rect(
+        WINDOW_WIDTH // 2 - 140,
+        385,
+        280,
+        60
+    )
+
+    pygame.draw.rect(
+        screen,
+        (255, 165, 0),
+        restart_button,
+        border_radius=15
+    )
+
+    # Create restart text.
+    restart_text = button_font.render(
+        "Press R to Try Again",
+        True,
+        (20, 35, 55)
+    )
+
+    restart_rect = restart_text.get_rect(
+        center=restart_button.center
+    )
+
+    screen.blit(restart_text, restart_rect)
+
+    # Create quit text.
+    quit_text = button_font.render(
         "Press ESC to Quit",
         True,
-        (255, 255, 255)
+        (180, 190, 200)
     )
 
-    # Find the horizontal center of the game window.
-    center_x = WINDOW_WIDTH // 2
+    quit_rect = quit_text.get_rect(
+        center=(WINDOW_WIDTH // 2, 500)
+    )
 
-    # Center each line of text.
-    title_rect = title_text.get_rect(center=(center_x, 170))
-    reason_rect = reason_text.get_rect(center=(center_x, 250))
-    score_rect = score_text.get_rect(center=(center_x, 310))
-    deliveries_rect = deliveries_text.get_rect(center=(center_x, 360))
-    restart_rect = restart_text.get_rect(center=(center_x, 440))
-    quit_rect = quit_text.get_rect(center=(center_x, 490))
-
-    # Draw all text using the centered positions.
-    screen.blit(title_text, title_rect)
-    screen.blit(reason_text, reason_rect)
-    screen.blit(score_text, score_rect)
-    screen.blit(deliveries_text, deliveries_rect)
-    screen.blit(restart_text, restart_rect)
     screen.blit(quit_text, quit_rect)
 
 def draw_win_screen(screen, score, deliveries_completed, average_rating):
