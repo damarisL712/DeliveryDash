@@ -388,11 +388,46 @@ def draw_city_background(screen):
         )
 
 
-    # Draw buildings around the city.
-    draw_building(screen, 40, 40, 180, 140)
-    draw_building(screen, 540, 40, 180, 140)
-    draw_building(screen, 40, 420, 180, 140)
-    draw_building(screen, 540, 420, 180, 140)
+    # Draw different buildings around the city.
+    draw_building(
+        screen,
+        40,
+        135,
+        180,
+        65,
+        (180, 120, 80),
+        "CAFE"
+    )
+
+    draw_building(
+        screen,
+        540,
+        135,
+        180,
+        65,
+        (110, 145, 190),
+        "MARKET"
+    )
+
+    draw_building(
+        screen,
+        40,
+        420,
+        180,
+        140,
+        (175, 130, 105),
+        "SHOP"
+    )
+
+    draw_building(
+        screen,
+        540,
+        420,
+        180,
+        140,
+        (120, 155, 125),
+        "OFFICE"
+    )
 
     # Draw trees around the map.
     draw_tree(screen, 250, 60)
@@ -400,18 +435,18 @@ def draw_city_background(screen):
     draw_tree(screen, 250, 460)
     draw_tree(screen, 500, 470)
 
-def draw_building(screen, x, y, width, height):
+def draw_building(screen, x, y, width, height, color, label=""):
     # Draw the main building.
     pygame.draw.rect(
         screen,
-        (150, 160, 175),
+        color,
         (x, y, width, height)
     )
 
     # Draw the darker roof.
     pygame.draw.rect(
         screen,
-        (100, 110, 125),
+        (90, 100, 115),
         (x, y, width, 20)
     )
 
@@ -422,18 +457,34 @@ def draw_building(screen, x, y, width, height):
         (x + width // 2 - 10, y + height - 30, 20, 30)
     )
 
-    # Draw windows.
+    # Draw the windows.
     pygame.draw.rect(
         screen,
-        (100, 190, 230),
+        (120, 200, 235),
         (x + 15, y + 35, 25, 25)
     )
 
     pygame.draw.rect(
         screen,
-        (100, 190, 230),
+        (120, 200, 235),
         (x + width - 40, y + 35, 25, 25)
     )
+
+    # Draw a building label if one was provided.
+    if label != "":
+        font = pygame.font.Font(None, 24)
+
+        label_text = font.render(
+            label,
+            True,
+            (255, 255, 255)
+        )
+
+        label_rect = label_text.get_rect(
+            center=(x + width // 2, y + height // 2)
+        )
+
+        screen.blit(label_text, label_rect)
 
 
 def draw_tree(screen, x, y):

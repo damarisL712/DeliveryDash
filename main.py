@@ -59,7 +59,7 @@ def main():
     score = 0
 
     # Start the game with 90 seconds.
-    time_remaining = 5
+    time_remaining = 90
 
     # Remember when the timer was last updated.
     last_timer_update = pygame.time.get_ticks()
