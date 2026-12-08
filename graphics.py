@@ -29,7 +29,7 @@ def draw_destination(screen, destination):
     )
 
 
-def draw_hud(screen, score, deliveries_completed, time_remaining):
+def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating):
     # Create the font used for the game information.
     font = pygame.font.Font(None, 32)
 
@@ -54,6 +54,13 @@ def draw_hud(screen, score, deliveries_completed, time_remaining):
         (0, 0, 0)
     )
 
+    # Create the driver rating text.
+    rating_text = font.render(
+        f"Rating: {average_rating}/5",
+        True,
+        (0, 0, 0)
+    )
+
     # Draw the timer.
     screen.blit(timer_text, (20, 20))
 
@@ -62,3 +69,6 @@ def draw_hud(screen, score, deliveries_completed, time_remaining):
 
     # Draw the delivery count beside the score.
     screen.blit(deliveries_text, (340, 20))
+
+    # Draw the driver's average rating on the HUD.
+    screen.blit(rating_text, (570, 20))

@@ -1,6 +1,6 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, update_time, has_lost, has_won
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
 from graphics import draw_player, draw_package, draw_destination, draw_hud
 from screens import draw_game_over_screen, draw_win_screen
 
@@ -74,6 +74,18 @@ def main():
     # Track whether the player has won.
     game_won = False
 
+    # Store the star rating earned for each delivery.
+    ratings = []
+
+    # Start the overall driver rating at zero.
+    average_rating = 0.0
+
+    # Each delivery starts with 30 seconds for rating purposes.
+    delivery_time_limit = 30
+
+    # Remember when the current delivery started.
+    delivery_start_time = pygame.time.get_ticks()
+
     while running:
         # Check for events like closing the window.
         for event in pygame.event.get():
@@ -114,6 +126,13 @@ def main():
                 time_remaining = 90
                 last_timer_update = pygame.time.get_ticks()
 
+                # Reset the delivery ratings.
+                ratings = []
+                average_rating = 0.0
+
+                # Restart the individual delivery timer.
+                delivery_start_time = pygame.time.get_ticks()
+
                 # Leave the Game Over screen.
                 game_over = False
 
@@ -147,6 +166,13 @@ def main():
 
                 time_remaining = 90
                 last_timer_update = pygame.time.get_ticks()
+
+                # Reset the delivery ratings.
+                ratings = []
+                average_rating = 0.0
+
+                # Restart the individual delivery timer.
+                delivery_start_time = pygame.time.get_ticks()
 
                 game_won = False
                 game_over = False
@@ -186,6 +212,24 @@ def main():
             # Increase the completed delivery count.
             deliveries_completed += 1
 
+            # Find how many seconds were used for this delivery.
+            delivery_time_used = (pygame.time.get_ticks() - delivery_start_time) // 1000
+
+            # Find how much of the 30-second delivery time remains.
+            delivery_time_remaining = max(0, delivery_time_limit - delivery_time_used)
+
+            # Calculate the star rating for this delivery.
+            delivery_rating = calculate_delivery_rating(
+                delivery_time_remaining,
+                delivery_time_limit
+            )
+
+            # Save this delivery's rating.
+            ratings.append(delivery_rating)
+
+            # Calculate the player's overall driver rating.
+            average_rating = calculate_average_rating(ratings)
+
             # Update the score based on completed deliveries.
             score = calculate_score(deliveries_completed)
 
@@ -201,10 +245,13 @@ def main():
                 package = package_locations[current_delivery]
                 destination = destination_locations[current_delivery]
 
+                # Start timing the new delivery.
+                delivery_start_time = pygame.time.get_ticks()
+
                 # Make the next package available for pickup.
                 package_available = True
             
-            ##------ Timer ------##
+        ##------ Timer ------##
 
         # Get the current Pygame time in milliseconds.
         current_time = pygame.time.get_ticks()
@@ -232,7 +279,7 @@ def main():
         draw_destination(screen, destination)   
 
         # Draw the player's score and delivery progress.
-        draw_hud(screen, score, deliveries_completed, time_remaining)
+        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating)
 
         # Update the display.
         pygame.display.flip()
