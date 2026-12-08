@@ -1,10 +1,8 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
-from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message, draw_city_background
+from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message, draw_city_background, draw_pickup_label, draw_destination_label
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
-
-
 
 
 def main():
@@ -25,20 +23,20 @@ def main():
 
     # Store the package pickup locations.
     package_locations = [
-        {"x": 300, "y": 200},
-        {"x": 150, "y": 450},
-        {"x": 500, "y": 150},
-        {"x": 650, "y": 300},
-        {"x": 250, "y": 500}
+        {"x": 125, "y": 500},   
+        {"x": 610, "y": 170},   
+        {"x": 120, "y": 170},   
+        {"x": 610, "y": 500},   
+        {"x": 360, "y": 300}    
     ]
 
-    # Store the delivery destination locations.
+    # Different delivery destinations around the city.
     destination_locations = [
-        {"x": 600, "y": 400},
-        {"x": 500, "y": 100},
-        {"x": 100, "y": 400},
-        {"x": 300, "y": 100},
-        {"x": 650, "y": 500}
+        {"x": 610, "y": 500},   
+        {"x": 120, "y": 500},   
+        {"x": 610, "y": 170},   
+        {"x": 120, "y": 170},   
+        {"x": 610, "y": 500}    
     ]
 
     # Start with the first delivery.
@@ -312,9 +310,14 @@ def main():
         # Draw the player
         draw_player(screen, player)
 
-        # Only draw the package while it is still available for pickup.
+        # Draw the active package and its pickup label.
         if package_available:
             draw_package(screen, package)
+            draw_pickup_label(screen, package)
+
+        # Draw the active destination and its label.
+        draw_destination(screen, destination)
+        draw_destination_label(screen, destination)
 
         # Draw the delivery destination.
         draw_destination(screen, destination)   

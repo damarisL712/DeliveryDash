@@ -129,6 +129,73 @@ def draw_star_rating(screen, x, y, average_rating):
                 8
             )
 
+def draw_pickup_label(screen, package):
+    # Create the font for the pickup label.
+    font = pygame.font.Font(None, 24)
+
+    # Create the pickup text.
+    label = font.render(
+        "PICKUP",
+        True,
+        (255, 255, 255)
+    )
+
+    # Position the label above the package.
+    x = package["x"] - 10
+    y = package["y"] - 35
+
+    # Draw a dark background behind the label.
+    background = pygame.Rect(
+        x - 6,
+        y - 4,
+        label.get_width() + 12,
+        label.get_height() + 8
+    )
+
+    pygame.draw.rect(
+        screen,
+        (35, 40, 50),
+        background,
+        border_radius=8
+    )
+
+    # Draw the label.
+    screen.blit(label, (x, y))
+
+
+def draw_destination_label(screen, destination):
+    # Create the font for the destination label.
+    font = pygame.font.Font(None, 24)
+
+    # Create the destination text.
+    label = font.render(
+        "DESTINATION",
+        True,
+        (255, 255, 255)
+    )
+
+    # Position the label above the destination marker.
+    x = destination["x"] - 35
+    y = destination["y"] - 35
+
+    # Draw a dark background behind the label.
+    background = pygame.Rect(
+        x - 6,
+        y - 4,
+        label.get_width() + 12,
+        label.get_height() + 8
+    )
+
+    pygame.draw.rect(
+        screen,
+        (35, 40, 50),
+        background,
+        border_radius=8
+    )
+
+    # Draw the label.
+    screen.blit(label, (x, y))
+
 
 def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying):
     # Create fonts for the HUD.
@@ -384,3 +451,32 @@ def draw_tree(screen, x, y):
         (x + 17, y + 20),
         20
     )
+
+def draw_building_label(screen, text, x, y):
+    # Create a font for building labels.
+    font = pygame.font.Font(None, 24)
+
+    # Create the label text.
+    label = font.render(
+        text,
+        True,
+        (255, 255, 255)
+    )
+
+    # Draw a dark background behind the label.
+    background = pygame.Rect(
+        x - 8,
+        y - 4,
+        label.get_width() + 16,
+        label.get_height() + 8
+    )
+
+    pygame.draw.rect(
+        screen,
+        (35, 40, 50),
+        background,
+        border_radius=8
+    )
+
+    # Draw the text on top.
+    screen.blit(label, (x, y))
