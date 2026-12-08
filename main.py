@@ -1,7 +1,7 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
-from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message
+from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message, draw_city_background
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
 
 
@@ -306,8 +306,8 @@ def main():
         if has_lost(time_remaining):
             game_over = True
 
-        # Fill the screen with a simple background color.
-        screen.fill((220, 220, 220))
+        # Draw the city play area.
+        draw_city_background(screen)
 
         # Draw the player
         draw_player(screen, player)

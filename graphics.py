@@ -106,3 +106,62 @@ def draw_delivery_message(screen, message):
 
     # Draw the message.
     screen.blit(message_text, message_rect)
+
+def draw_city_background(screen):
+    # Fill the background with grass.
+    screen.fill((120, 180, 110))
+
+    # Draw a horizontal road across the city.
+    pygame.draw.rect(
+        screen,
+        (70, 70, 70),
+        (0, 230, 800, 140)
+    )
+
+    # Draw a vertical road through the city.
+    pygame.draw.rect(
+        screen,
+        (70, 70, 70),
+        (330, 0, 140, 600)
+    )
+
+    # Draw sidewalks beside the horizontal road.
+    pygame.draw.rect(
+        screen,
+        (180, 180, 180),
+        (0, 210, 800, 20)
+    )
+
+    pygame.draw.rect(
+        screen,
+        (180, 180, 180),
+        (0, 370, 800, 20)
+    )
+
+    # Draw sidewalks beside the vertical road.
+    pygame.draw.rect(
+        screen,
+        (180, 180, 180),
+        (310, 0, 20, 600)
+    )
+
+    pygame.draw.rect(
+        screen,
+        (180, 180, 180),
+        (470, 0, 20, 600)
+    )
+
+    # Draw road lane markings.
+    for x in range(20, 800, 80):
+        pygame.draw.rect(
+            screen,
+            (240, 220, 80),
+            (x, 295, 40, 6)
+        )
+
+    for y in range(20, 600, 80):
+        pygame.draw.rect(
+            screen,
+            (240, 220, 80),
+            (397, y, 6, 40)
+        )
