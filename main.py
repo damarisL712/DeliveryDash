@@ -21,7 +21,7 @@ def main():
     clock = pygame.time.Clock()
 
     # Set the player's starting position.
-    player = {"x": 100, "y": 100}
+    player = {"x": 100, "y": 180}
 
     # Store the package pickup locations.
     package_locations = [

@@ -25,6 +25,17 @@ package_image = pygame.transform.smoothscale(
     (40, 40)
 )
 
+# Load the destination image.
+destination_image = pygame.image.load(
+    "assets/destination.png"
+)
+
+# Resize the destination image.
+destination_image = pygame.transform.smoothscale(
+    destination_image,
+    (50, 50)
+)
+
 def draw_player(screen, player):
     # Draw the player sprite at the player's current position.
     screen.blit(
@@ -42,74 +53,196 @@ def draw_package(screen, package):
 
 
 def draw_destination(screen, destination):
-    # Draw the delivery destination as a green square.
+    # Draw the destination marker.
+    screen.blit(
+        destination_image,
+        (destination["x"], destination["y"])
+    )
+
+
+def format_time(seconds):
+    # Convert total seconds into minutes and seconds.
+    minutes = seconds // 60
+    remaining_seconds = seconds % 60
+
+    # Return the time in MM:SS format.
+    return f"{minutes:02}:{remaining_seconds:02}"
+
+
+def draw_stat_box(screen, x, y, width, height, text, font):
+    # Draw the dark rounded box.
     pygame.draw.rect(
         screen,
-        (0, 180, 80),
-        (destination["x"], destination["y"], 40, 40)
+        (20, 35, 55),
+        (x, y, width, height),
+        border_radius=16
     )
+
+    # Draw the white border around the box.
+    pygame.draw.rect(
+        screen,
+        (255, 255, 255),
+        (x, y, width, height),
+        width=3,
+        border_radius=16
+    )
+
+    # Create the text for the box.
+    text_surface = font.render(
+        text,
+        True,
+        (255, 255, 255)
+    )
+
+    # Center the text inside the box.
+    text_rect = text_surface.get_rect(
+        center=(x + width // 2, y + height // 2)
+    )
+
+    # Draw the text.
+    screen.blit(text_surface, text_rect)
+
+
+def draw_star_rating(screen, x, y, average_rating):
+    # Round the rating to determine how many stars are filled.
+    filled_stars = round(average_rating)
+
+    # Draw five rating circles.
+    for i in range(5):
+        star_x = x + (i * 25)
+
+        # Draw a gold circle for earned stars.
+        if i < filled_stars:
+            pygame.draw.circle(
+                screen,
+                (255, 215, 0),
+                (star_x, y),
+                8
+            )
+
+        # Draw a gray circle for unearned stars.
+        else:
+            pygame.draw.circle(
+                screen,
+                (100, 110, 125),
+                (star_x, y),
+                8
+            )
 
 
 def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying):
-    # Create the font used for the game information.
-    font = pygame.font.Font(None, 32)
+    # Create fonts for the HUD.
+    title_font = pygame.font.Font(None, 36)
+    subtitle_font = pygame.font.Font(None, 20)
+    box_font = pygame.font.Font(None, 25)
 
-    # Create the score text.
-    score_text = font.render(
+    # Draw the dark HUD background.
+    pygame.draw.rect(
+        screen,
+        (23, 47, 79),
+        (0, 0, 800, 125)
+    )
+
+    # Create the game title.
+    title_text = title_font.render(
+        "Delivery Dash",
+        True,
+        (255, 255, 255)
+    )
+
+    # Draw the title on the left.
+    screen.blit(title_text, (20, 12))
+
+    # Create the instruction text.
+    subtitle_text = subtitle_font.render(
+        "Pick up packages, deliver quickly, and earn a high driver rating!",
+        True,
+        (255, 255, 255)
+    )
+
+    # Draw the instructions beside the title.
+    screen.blit(subtitle_text, (250, 20))
+
+    # Draw a line separating the title from the stats.
+    pygame.draw.line(
+        screen,
+        (180, 200, 220),
+        (0, 55),
+        (800, 55),
+        2
+    )
+
+    # Set the position for all stat boxes.
+    box_y = 68
+    box_height = 45
+
+    # Draw the timer box.
+    draw_stat_box(
+        screen,
+        15,
+        box_y,
+        140,
+        box_height,
+        f"Time: {format_time(time_remaining)}",
+        box_font
+    )
+
+    # Draw the score box.
+    draw_stat_box(
+        screen,
+        165,
+        box_y,
+        125,
+        box_height,
         f"Score: {score}",
-        True,
-        (0, 0, 0)
+        box_font
     )
 
-    # Create the delivery progress text.
-    deliveries_text = font.render(
+    # Draw the deliveries box.
+    draw_stat_box(
+        screen,
+        300,
+        box_y,
+        175,
+        box_height,
         f"Deliveries: {deliveries_completed}/5",
-        True,
-        (0, 0, 0)
+        box_font
     )
 
-    # Create the timer text.
-    timer_text = font.render(
-        f"Time: {time_remaining}",
-        True,
-        (0, 0, 0)
+    # Draw the driver rating box.
+    pygame.draw.rect(
+        screen,
+        (20, 35, 55),
+        (485, box_y, 300, box_height),
+        border_radius=14
     )
 
-    # Create the driver rating text.
-    rating_text = font.render(
-        f"Rating: {average_rating}/5",
-        True,
-        (0, 0, 0)
+    # Draw the white border around the rating box.
+    pygame.draw.rect(
+        screen,
+        (255, 255, 255),
+        (485, box_y, 300, box_height),
+        width=3,
+        border_radius=14
     )
 
-    # Show whether the player is currently carrying a package.
-    if carrying:
-        carrying_text = font.render(
-            "Package: Carrying",
-            True,
-            (0, 0, 0)
-        )
-    else:
-        carrying_text = font.render(
-            "Package: None",
-            True,
-            (0, 0, 0)
-        )
+    # Create the Driver Rating label.
+    rating_text = box_font.render(
+        "Driver Rating:",
+        True,
+        (255, 255, 255)
+    )
 
-    # Draw the timer.
-    screen.blit(timer_text, (20, 20))
+    # Draw the rating label.
+    screen.blit(rating_text, (500, box_y + 11))
 
-    # Draw the score near the top-left corner.
-    screen.blit(score_text, (180, 20))
-
-    # Draw the delivery count beside the score.
-    screen.blit(deliveries_text, (340, 20))
-
-    # Draw the driver's average rating on the HUD.
-    screen.blit(rating_text, (570, 20))
-
-    # Draw the current package status.
-    screen.blit(carrying_text, (20, 55))
+    # Draw the stars.
+    draw_star_rating(
+        screen,
+        650,
+        box_y + 22,
+        average_rating
+    )
 
 def draw_delivery_message(screen, message):
     # Create the font for the delivery message.
@@ -122,8 +255,8 @@ def draw_delivery_message(screen, message):
         (0, 120, 0)
     )
 
-    # Center the message near the top-middle of the screen.
-    message_rect = message_text.get_rect(center=(400, 100))
+    # Center the delivery message below the HUD.
+    message_rect = message_text.get_rect(center=(400, 155))
 
     # Draw the message.
     screen.blit(message_text, message_rect)
