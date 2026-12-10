@@ -28,6 +28,9 @@ The main gameplay loop is:
 8. Complete 5 deliveries to win the game.
 
 ---
+![alt text](<Screenshot 2026-12-10 at 1.41.49 AM.png>)
+![alt text](<Screenshot 2026-12-10 at 1.40.55 AM.png>)
+
 
 ## Win and Loss Conditions
 
@@ -233,5 +236,18 @@ Testing includes both normal behavior and edge cases such as:
 - Visual Studio Code
 
 ---
+
+
+
+
+obstacles - traffic, police system, vehicles
+
+level system after a few rounds
+
+bigger map, different routes
+
+grab more than one package/object for delivery, slows down player depending on how many objects the player is holding
+
+
 
 
