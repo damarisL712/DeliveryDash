@@ -34,11 +34,11 @@ The main gameplay loop is:
 
 ### Home Screen
 
-![Home Screen](DeliveryDash/assets/Homescreenn.png)
+![Home Screen](Assets/Homescreen.png)
 
 ### Gameplay
 
-![Gameplay](DeliveryDash/assets/gameplay.png)
+![Gameplay](Assets/gameplay.png)
 
 ## Win and Loss Conditions
 
