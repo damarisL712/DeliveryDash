@@ -28,9 +28,17 @@ The main gameplay loop is:
 8. Complete 5 deliveries to win the game.
 
 ---
-![alt text](<Screenshot 2026-12-10 at 1.41.49 AM.png>)
-![alt text](<Screenshot 2026-12-10 at 1.40.55 AM.png>)
 
+
+## Game Screenshots
+
+### Home Screen
+
+![Home Screen](DeliveryDash/assets/Homescreenn.png)
+
+### Gameplay
+
+![Gameplay](DeliveryDash/assets/gameplay.png)
 
 ## Win and Loss Conditions
 
