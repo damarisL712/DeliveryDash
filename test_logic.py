@@ -14,75 +14,79 @@ from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT
 ##------ Player movement ------#
 
 def test_move_player_right():
-    # Start the player inside the playable area.
-    position = {"x": 100, "y": 200}
+    # Start the player on an open road.
+    position = {"x": 375, "y": 200}
 
-    # Move the player right by 5 pixels.
     result = move_player(position, "right", 5)
 
-    assert result == {"x": 105, "y": 200}
+    assert result == {"x": 380, "y": 200}
 
 
 def test_move_player_left():
-    # Start the player inside the playable area.
-    position = {"x": 100, "y": 200}
+    # Start the player on an open road.
+    position = {"x": 375, "y": 200}
 
-    # Move the player left by 5 pixels.
     result = move_player(position, "left", 5)
 
-    assert result == {"x": 95, "y": 200}
+    assert result == {"x": 370, "y": 200}
 
 
 def test_move_player_up():
-    # Start the player inside the playable area.
-    position = {"x": 100, "y": 200}
+    # Start the player on an open road.
+    position = {"x": 375, "y": 200}
 
-    # Move the player up by 5 pixels.
     result = move_player(position, "up", 5)
 
-    assert result == {"x": 100, "y": 195}
+    assert result == {"x": 375, "y": 195}
 
 
 def test_move_player_down():
-    # Start the player inside the playable area.
-    position = {"x": 100, "y": 200}
+    # Start the player on an open road.
+    position = {"x": 375, "y": 200}
 
-    # Move the player down by 5 pixels.
     result = move_player(position, "down", 5)
 
-    assert result == {"x": 100, "y": 205}
+    assert result == {"x": 375, "y": 205}
     
 ##------ Boundary Test ------##
 
 def test_player_cannot_move_past_left_boundary():
-    # Start the player at the left edge.
-    position = {"x": 0, "y": 200}
+    # Start at the left edge of a horizontal road.
+    position = {"x": 0, "y": 320}
 
-    # Try to move farther left.
     result = move_player(position, "left", 5)
 
-    assert result == {"x": 0, "y": 200}
+    assert result == {"x": 0, "y": 320}
 
 
 def test_player_cannot_move_past_top_boundary():
-    # Start the player directly below the HUD.
-    position = {"x": 100, "y": HUD_HEIGHT}
+    # Start directly below the HUD on a vertical road.
+    position = {"x": 375, "y": HUD_HEIGHT}
 
-    # Try to move into the HUD.
     result = move_player(position, "up", 5)
 
-    assert result == {"x": 100, "y": HUD_HEIGHT}
+    assert result == {"x": 375, "y": HUD_HEIGHT}
 
 
 def test_player_cannot_move_past_right_boundary():
-    # Start the player at the farthest valid right position.
-    position = {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 200}
+    # Start at the right edge of a horizontal road.
+    position = {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 320}
 
-    # Try to move farther right.
     result = move_player(position, "right", 5)
 
-    assert result == {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 200}
+    assert result == {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 320}
 
+
+def test_player_cannot_move_past_bottom_boundary():
+    # Start at the bottom edge of a vertical road.
+    position = {"x": 375, "y": WINDOW_HEIGHT - PLAYER_SIZE}
+
+    result = move_player(position, "down", 5)
+
+    assert result == {"x": 375, "y": WINDOW_HEIGHT - PLAYER_SIZE}
+
+
+#------ edge case ------##
 
 def test_player_cannot_move_past_bottom_boundary():
     # Start the player at the farthest valid bottom position.
@@ -95,33 +99,31 @@ def test_player_cannot_move_past_bottom_boundary():
     assert result == {"x": 100, "y": WINDOW_HEIGHT - PLAYER_SIZE}
 
 def test_player_cannot_overshoot_hud_boundary():
-    # Start the player slightly below the HUD.
-    position = {"x": 100, "y": HUD_HEIGHT + 2}
+    # Start slightly below the HUD on a road.
+    position = {"x": 375, "y": HUD_HEIGHT + 2}
 
-    # Attempt to move past the boundary.
     result = move_player(position, "up", 5)
 
-    assert result == {"x": 100, "y": HUD_HEIGHT}
+    assert result == {"x": 375, "y": HUD_HEIGHT}
+
 
 def test_player_can_move_away_from_hud_boundary():
-    # Start the player directly below the HUD.
-    position = {"x": 100, "y": HUD_HEIGHT}
+    # Start directly below the HUD.
+    position = {"x": 375, "y": HUD_HEIGHT}
 
-    # Move the player downward.
     result = move_player(position, "down", 5)
 
-    assert result == {"x": 100, "y": HUD_HEIGHT + 5}
+    assert result == {"x": 375, "y": HUD_HEIGHT + 5}
+
 
 def test_move_player_does_not_modify_original_position():
     # Store the original player position.
-    position = {"x": 100, "y": 200}
+    position = {"x": 375, "y": 200}
 
-    # Move the player to the right.
     result = move_player(position, "right", 5)
 
-    # Verify that the original dictionary remains unchanged.
-    assert position == {"x": 100, "y": 200}
-    assert result == {"x": 105, "y": 200}
+    assert position == {"x": 375, "y": 200}
+    assert result == {"x": 380, "y": 200}
 
 ##------ Building collision tests ------##
 
@@ -155,6 +157,52 @@ def test_player_collides_with_last_building():
     position = {"x": 950, "y": 680}
 
     assert collides_with_building(position) is True
+
+# Building collision movement tests.
+
+def test_player_cannot_move_left_into_building():
+    # Start directly beside the Cafe.
+    position = {"x": 300, "y": 200}
+
+    result = move_player(position, "left", 5)
+
+    assert result == position
+
+
+def test_player_cannot_move_up_into_building():
+    # Start directly below the Cafe.
+    position = {"x": 150, "y": 275}
+
+    result = move_player(position, "up", 5)
+
+    assert result == position
+
+
+def test_player_can_move_away_from_building():
+    # Start directly beside the Cafe.
+    position = {"x": 300, "y": 200}
+
+    result = move_player(position, "right", 5)
+
+    assert result == {"x": 305, "y": 200}
+
+
+def test_player_can_move_along_building_edge():
+    # Start directly beside the Cafe.
+    position = {"x": 300, "y": 200}
+
+    result = move_player(position, "down", 5)
+
+    assert result == {"x": 300, "y": 205}
+
+
+def test_player_can_move_toward_building_without_collision():
+    # Start ten pixels away from the Cafe.
+    position = {"x": 310, "y": 200}
+
+    result = move_player(position, "left", 5)
+
+    assert result == {"x": 305, "y": 200}
 
 ##------ Package pickup logic ------##
 

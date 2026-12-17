@@ -22,8 +22,15 @@ def move_player(position, direction, speed):
     # Keep the player below the HUD and inside the bottom boundary.
     y = max(HUD_HEIGHT, min(y, WINDOW_HEIGHT - PLAYER_SIZE))
 
-    # Return a new position dictionary.
-    return {"x": x, "y": y}
+    # Store the player's attempted new position.
+    new_position = {"x": x, "y": y}
+
+    # Prevent movement if the new position overlaps a building.
+    if collides_with_building(new_position):
+        return position.copy()
+
+    # Allow movement if there is no collision.
+    return new_position
 
 def collides_with_building(position):
     """Return True if the player overlaps any building."""
