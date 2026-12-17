@@ -111,10 +111,16 @@ def calculate_score(deliveries_completed):
     return deliveries_completed * 100
 
 def calculate_delivery_rating(time_remaining, time_limit):
-    # Find what percentage of the delivery time is still remaining.
+    """Calculate a delivery rating from one to five stars."""
+
+    # Reject invalid delivery time limits.
+    if time_limit <= 0:
+        raise ValueError("Time limit must be greater than zero")
+
+    # Calculate the percentage of time remaining.
     time_percentage = time_remaining / time_limit
 
-    # Give more stars for faster deliveries.
+    # Determine the driver's rating.
     if time_percentage >= 0.80:
         return 5
     elif time_percentage >= 0.60:
@@ -125,6 +131,7 @@ def calculate_delivery_rating(time_remaining, time_limit):
         return 2
     else:
         return 1
+
 
 def calculate_average_rating(ratings):
     # Return 0 if there are no delivery ratings yet.

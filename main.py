@@ -420,13 +420,17 @@ def main():
 
         ##------ Timer ------##
 
-        # Get the current Pygame time in milliseconds.
+        # Get the current game time.
         current_time = pygame.time.get_ticks()
 
-        # Subtract one second after 1000 milliseconds have passed.
-        if current_time - last_timer_update >= 1000:
-            time_remaining = update_time(time_remaining, 1)
-            last_timer_update = current_time
+        # Calculate how many full seconds have passed.
+        elapsed_seconds = (current_time - last_timer_update) // 1000
+
+        # Subtract the actual number of elapsed seconds.
+        if elapsed_seconds > 0:
+            time_remaining = update_time(time_remaining, elapsed_seconds)
+            last_timer_update += elapsed_seconds * 1000
+
 
         # Show the game over screen until the player restarts or quits.
         if has_lost(time_remaining) and not game_won:

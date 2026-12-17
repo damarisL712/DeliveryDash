@@ -1,3 +1,5 @@
+import pytest
+
 from logic import move_player
 from logic import can_pick_up_package
 from logic import can_deliver_package
@@ -9,6 +11,7 @@ from logic import has_won
 from logic import has_lost
 from logic import collides_with_building
 from logic import calculate_player_speed, move_vehicle, collides_with_vehicle, calculate_traffic_speed
+from logic import get_level_settings, is_level_complete, is_final_level
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT, VEHICLE_WIDTH
 
 
@@ -179,6 +182,70 @@ def test_can_deliver_second_package_first():
 
     assert can_deliver_package(player, package2, carried_packages) is True
     assert can_deliver_package(player, package1, carried_packages) is False
+
+def test_timer_multiple_seconds_elapsed():
+    assert update_time(90, 5) == 85
+
+
+def test_timer_no_elapsed_time():
+    assert update_time(90, 0) == 90
+
+
+def test_timer_exactly_zero():
+    assert update_time(5, 5) == 0
+
+
+def test_timer_extreme_elapsed_time():
+    assert update_time(90, 10000) == 0
+
+
+def test_timer_already_expired():
+    assert update_time(0, 5) == 0
+
+def test_rating_zero_time_limit():
+    with pytest.raises(ValueError):
+        calculate_delivery_rating(10, 0)
+
+
+def test_rating_negative_time_limit():
+    with pytest.raises(ValueError):
+        calculate_delivery_rating(10, -30)
+
+
+def test_rating_exact_five_star_boundary():
+    assert calculate_delivery_rating(80, 100) == 5
+
+
+def test_rating_below_five_star_boundary():
+    assert calculate_delivery_rating(79, 100) == 4
+
+
+def test_rating_exact_four_star_boundary():
+    assert calculate_delivery_rating(60, 100) == 4
+
+
+def test_rating_below_four_star_boundary():
+    assert calculate_delivery_rating(59, 100) == 3
+
+
+def test_rating_exact_three_star_boundary():
+    assert calculate_delivery_rating(40, 100) == 3
+
+
+def test_rating_below_three_star_boundary():
+    assert calculate_delivery_rating(39, 100) == 2
+
+
+def test_rating_exact_two_star_boundary():
+    assert calculate_delivery_rating(20, 100) == 2
+
+
+def test_rating_below_two_star_boundary():
+    assert calculate_delivery_rating(19, 100) == 1
+
+
+def test_rating_no_time_remaining():
+    assert calculate_delivery_rating(0, 100) == 1
 
 ##------ Building collision tests ------##
 
@@ -602,3 +669,75 @@ def test_police_collision_time_penalty():
 
 def test_police_penalty_cannot_make_time_negative():
     assert update_time(3, 5) == 0
+
+
+##------ Level settings tests ------##
+
+def test_level_one_settings():
+    settings = get_level_settings(1)
+    assert settings["time_limit"] == 90
+    assert settings["capacity"] == 2
+    assert settings["vehicle_count"] == 1
+
+
+def test_level_two_settings():
+    settings = get_level_settings(2)
+    assert settings["time_limit"] == 80
+    assert settings["capacity"] == 3
+    assert settings["vehicle_count"] == 3
+
+
+def test_level_three_settings():
+    settings = get_level_settings(3)
+    assert settings["time_limit"] == 70
+    assert settings["capacity"] == 3
+    assert settings["vehicle_count"] == 4
+
+
+def test_invalid_level_zero():
+    with pytest.raises(ValueError):
+        get_level_settings(0)
+
+
+def test_invalid_level_above_maximum():
+    with pytest.raises(ValueError):
+        get_level_settings(4)
+
+
+def test_level_settings_defensive_copy():
+    settings = get_level_settings(1)
+    settings["time_limit"] = 0
+
+    assert get_level_settings(1)["time_limit"] == 90
+
+
+##------ Level completion tests ------##
+
+def test_level_not_complete():
+    assert is_level_complete(4, 5) is False
+
+
+def test_level_complete():
+    assert is_level_complete(5, 5) is True
+
+
+def test_level_complete_above_required():
+    assert is_level_complete(6, 5) is True
+
+
+def test_level_complete_zero_deliveries():
+    assert is_level_complete(0, 5) is False
+
+
+##------ Final level tests ------##
+
+def test_first_level_is_not_final():
+    assert is_final_level(1) is False
+
+
+def test_second_level_is_not_final():
+    assert is_final_level(2) is False
+
+
+def test_third_level_is_final():
+    assert is_final_level(3) is True
