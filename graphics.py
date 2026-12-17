@@ -200,14 +200,14 @@ def draw_destination_label(screen, destination):
 def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying):
     # Create fonts for the HUD.
     title_font = pygame.font.Font(None, 36)
-    subtitle_font = pygame.font.Font(None, 20)
-    box_font = pygame.font.Font(None, 25)
+    subtitle_font = pygame.font.Font(None, 24)
+    box_font = pygame.font.Font(None, 28)
 
-    # Draw the dark HUD background.
+    # Draw the dark HUD background across the entire window.
     pygame.draw.rect(
         screen,
         (23, 47, 79),
-        (0, 0, 800, 125)
+        (0, 0, WINDOW_WIDTH, HUD_HEIGHT)
     )
 
     # Create the game title.
@@ -230,12 +230,12 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     # Draw the instructions beside the title.
     screen.blit(subtitle_text, (250, 20))
 
-    # Draw a line separating the title from the stats.
+    # Draw a line across the entire window.
     pygame.draw.line(
         screen,
         (180, 200, 220),
         (0, 55),
-        (800, 55),
+        (WINDOW_WIDTH, 55),
         2
     )
 
@@ -248,7 +248,7 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
         screen,
         15,
         box_y,
-        140,
+        250,
         box_height,
         f"Time: {format_time(time_remaining)}",
         box_font
@@ -257,9 +257,9 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     # Draw the score box.
     draw_stat_box(
         screen,
-        165,
+        275,
         box_y,
-        125,
+        250,
         box_height,
         f"Score: {score}",
         box_font
@@ -268,9 +268,9 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     # Draw the deliveries box.
     draw_stat_box(
         screen,
-        300,
+        535,
         box_y,
-        175,
+        280,
         box_height,
         f"Deliveries: {deliveries_completed}/5",
         box_font
@@ -280,7 +280,7 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     pygame.draw.rect(
         screen,
         (20, 35, 55),
-        (485, box_y, 300, box_height),
+        (825, box_y, 360, box_height),
         border_radius=14
     )
 
@@ -288,7 +288,7 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     pygame.draw.rect(
         screen,
         (255, 255, 255),
-        (485, box_y, 300, box_height),
+        (825, box_y, 360, box_height),
         width=3,
         border_radius=14
     )
@@ -301,15 +301,16 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     )
 
     # Draw the rating label.
-    screen.blit(rating_text, (500, box_y + 11))
+    screen.blit(rating_text, (840, box_y + 11))
 
     # Draw the stars.
     draw_star_rating(
         screen,
-        650,
+        1020,
         box_y + 22,
         average_rating
     )
+
 
 def draw_delivery_message(screen, message):
     # Create the font for the delivery message.
