@@ -4,6 +4,7 @@ from constants import TRAFFIC_SPEED, TRAFFIC_SLOW_DURATION, POLICE_TIME_PENALTY,
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
 from logic import calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
 from logic import calculate_player_speed, move_vehicle, collides_with_vehicle, calculate_traffic_speed
+from logic import get_level_settings, is_level_complete, is_final_level
 from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message
 from graphics import draw_city_background, draw_pickup_label, draw_destination_label, draw_vehicle
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
@@ -25,6 +26,11 @@ def main():
     # Set the player's starting position.
     player = {"x": 375, "y": 200}
 
+    # Initialize the level system.
+    level = 1
+    level_settings = get_level_settings(level)
+    total_deliveries = 0
+
 
     # Store the moving traffic vehicles.
     starting_vehicles = [
@@ -34,8 +40,8 @@ def main():
         {"x": 1000, "y": 590, "speed": -4, "type": "police"}
     ]
 
-    # Create the active vehicles.
-    vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+    # Create vehicles based on the current level.
+    vehicles = [vehicle.copy() for vehicle in starting_vehicles[:level_settings["vehicle_count"]]]
 
     # Track temporary collision penalties.
     slowed_until = 0
@@ -85,8 +91,8 @@ def main():
     # Start the player's score at zero.
     score = 0
 
-    # Start the game with 90 seconds.
-    time_remaining = 90
+    # Set the timer based on the current level.
+    time_remaining = level_settings["time_limit"]
 
     # Remember when the timer was last updated.
     last_timer_update = pygame.time.get_ticks()
@@ -154,7 +160,7 @@ def main():
 
         if game_over:
             # Draw the Game Over screen.
-            draw_game_over_screen(screen, score, deliveries_completed)
+            draw_game_over_screen(screen, score, total_deliveries)
             pygame.display.flip()
 
             # Check which keys are being pressed.
@@ -167,11 +173,16 @@ def main():
             # Restart the game with R.
             if keys[pygame.K_r]:
 
+                # Reset the level system.
+                level = 1
+                level_settings = get_level_settings(level)
+                total_deliveries = 0
+
                 # Reset the player's starting position.
                 player = {"x": 375, "y": 200}
 
                 # Reset traffic vehicles and collision penalties.
-                vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+                vehicles = [vehicle.copy() for vehicle in starting_vehicles[:level_settings["vehicle_count"]]]
                 slowed_until = 0
                 collision_cooldown_until = 0
 
@@ -190,7 +201,7 @@ def main():
                 score = 0
 
                 # Reset the game timer.
-                time_remaining = 90
+                time_remaining = level_settings["time_limit"]
                 last_timer_update = pygame.time.get_ticks()
 
                 # Reset the driver's ratings.
@@ -211,7 +222,7 @@ def main():
 
         # Show the win screen after all five deliveries are completed.
         if game_won:
-            draw_win_screen(screen, score, deliveries_completed, average_rating)
+            draw_win_screen(screen, score, total_deliveries, average_rating)
             pygame.display.flip()
 
             keys = pygame.key.get_pressed()
@@ -222,10 +233,17 @@ def main():
 
             # Restart the game with R.
             if keys[pygame.K_r]:
+
+                # Reset the level system.
+                level = 1
+                level_settings = get_level_settings(level)
+                total_deliveries = 0
+
+                # Reset the player's starting position.
                 player = {"x": 375, "y": 200}
 
                 # Reset traffic vehicles and collision penalties.
-                vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+                vehicles = [vehicle.copy() for vehicle in starting_vehicles[:level_settings["vehicle_count"]]]
                 slowed_until = 0
                 collision_cooldown_until = 0
 
@@ -239,7 +257,7 @@ def main():
                 deliveries_completed = 0
                 score = 0
 
-                time_remaining = 90
+                time_remaining = level_settings["time_limit"]
                 last_timer_update = pygame.time.get_ticks()
 
                 # Reset the delivery ratings.
@@ -315,7 +333,7 @@ def main():
         for package in available_packages.copy():
 
             # Check if the player overlaps the package and has inventory space.
-            if can_pick_up_package(player, package["pickup"], carried_packages, MAX_PACKAGES):
+            if can_pick_up_package(player, package["pickup"], carried_packages, level_settings["capacity"]):
 
                 # Record when the package was picked up.
                 package["picked_up_at"] = pygame.time.get_ticks()
@@ -329,42 +347,76 @@ def main():
         # Check each carried package for delivery.
         for package in carried_packages.copy():
 
-            # Check if the player has reached the package's destination.
+            # Check whether the player reached the correct destination.
             if can_deliver_package(player, package, carried_packages):
 
-                # Remove the package from the player's inventory.
+                # Move the package into completed deliveries.
                 carried_packages.remove(package)
-
-                # Add the package to the completed deliveries.
                 delivered_packages.append(package)
 
-                # Update the number of completed deliveries.
+                # Update current-level and total deliveries.
                 deliveries_completed = len(delivered_packages)
+                total_deliveries += 1
 
-                # Calculate how long the delivery took.
+                # Calculate the time used for this delivery.
                 delivery_time_used = (pygame.time.get_ticks() - package["picked_up_at"]) // 1000
-
-                # Calculate the remaining delivery time.
                 delivery_time_remaining = max(0, delivery_time_limit - delivery_time_used)
 
-                # Calculate and store the delivery rating.
+                # Calculate and save the delivery rating.
                 delivery_rating = calculate_delivery_rating(delivery_time_remaining, delivery_time_limit)
                 ratings.append(delivery_rating)
 
-                # Update the average driver rating.
+                # Update the overall driver rating.
                 average_rating = calculate_average_rating(ratings)
 
-                # Update the player's score.
-                score = calculate_score(deliveries_completed)
+                # Calculate the total score across all levels.
+                score = calculate_score(total_deliveries)
 
                 # Display a successful delivery message.
                 delivery_message = f"Package #{package['id']} Delivered!"
                 delivery_message_start = pygame.time.get_ticks()
 
-                # Check if all packages have been delivered.
-                if has_won(deliveries_completed, len(packages)):
-                    game_won = True
+        # Check whether the player has completed the current level.
+        if is_level_complete(deliveries_completed, len(packages)) and time_remaining > 0:
 
+            # Win the game if the final level is complete.
+            if is_final_level(level):
+                game_won = True
+
+            else:
+
+                # Advance to the next level.
+                level += 1
+                level_settings = get_level_settings(level)
+
+                # Reset the player's position.
+                player = {"x": 375, "y": 200}
+
+                # Reset all packages and pickup timestamps.
+                available_packages = []
+                for package in packages:
+                    package.pop("picked_up_at", None)
+                    available_packages.append(package)
+
+                # Reset the inventory and current-level deliveries.
+                carried_packages = []
+                delivered_packages = []
+                deliveries_completed = 0
+
+                # Reset the timer using the new level settings.
+                time_remaining = level_settings["time_limit"]
+                last_timer_update = pygame.time.get_ticks()
+
+                # Increase traffic based on the new level.
+                vehicles = [vehicle.copy() for vehicle in starting_vehicles[:level_settings["vehicle_count"]]]
+
+                # Reset collision penalties.
+                slowed_until = 0
+                collision_cooldown_until = 0
+
+                # Notify the player of the new level.
+                delivery_message = f"Level {level} Started!"
+                delivery_message_start = pygame.time.get_ticks()
 
         ##------ Timer ------##
 
@@ -377,7 +429,7 @@ def main():
             last_timer_update = current_time
 
         # Show the game over screen until the player restarts or quits.
-        if has_lost(time_remaining):
+        if has_lost(time_remaining) and not game_won:
             game_over = True
 
         # Draw the city background.
@@ -405,7 +457,7 @@ def main():
         current_speed = calculate_traffic_speed(carried_packages, slowed)
 
         # Draw the HUD with the updated inventory information.
-        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed)
+        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed, level, level_settings["capacity"])
 
         # Show the delivery message for two seconds.
         if delivery_message != "":

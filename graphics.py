@@ -162,7 +162,7 @@ def draw_destination_label(screen, destination, package_id):
     screen.blit(label, label_rect)
 
 
-def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed):
+def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed, level, capacity):
     """Display game progress, driver rating, inventory, and movement speed."""
 
     # Create fonts for the HUD.
@@ -177,13 +177,17 @@ def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating
     title_text = title_font.render("Delivery Dash", True, (255, 255, 255))
     screen.blit(title_text, (20, 12))
 
-    # Display the player's current inventory.
-    inventory_text = subtitle_font.render(f"Carrying: {len(carried_packages)}/{MAX_PACKAGES}", True, (255, 255, 255))
-    screen.blit(inventory_text, (350, 20))
+    # Display the current level.
+    level_text = subtitle_font.render(f"Level: {level}/3", True, (255, 215, 0))
+    screen.blit(level_text, (250, 20))
+
+    # Display the carrying capacity for the current level.
+    inventory_text = subtitle_font.render(f"Carrying: {len(carried_packages)}/{capacity}", True, (255, 255, 255))
+    screen.blit(inventory_text, (410, 20))
 
     # Display the player's current movement speed.
     speed_text = subtitle_font.render(f"Speed: {current_speed}", True, (255, 255, 255))
-    screen.blit(speed_text, (600, 20))
+    screen.blit(speed_text, (620, 20))
 
     # Get the IDs of the packages currently being carried.
     package_ids = ", ".join(str(package["id"]) for package in carried_packages)

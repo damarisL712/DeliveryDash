@@ -1,7 +1,7 @@
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
 from constants import PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT, BUILDINGS, MAX_PACKAGES
 from constants import PACKAGE_SPEED_PENALTY, MIN_PLAYER_SPEED, TRAFFIC_SLOW_PENALTY
-from constants import VEHICLE_WIDTH, VEHICLE_HEIGHT, TRAFFIC_SLOW_PENALTY
+from constants import VEHICLE_WIDTH, VEHICLE_HEIGHT, TRAFFIC_SLOW_PENALTY, MAX_LEVEL, LEVEL_SETTINGS
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -216,3 +216,25 @@ def calculate_traffic_speed(carried_packages, slowed):
 
     # Prevent the player from becoming completely immobile.
     return max(1, speed)
+
+def get_level_settings(level):
+    """Return the settings for a valid game level."""
+
+    # Prevent invalid level numbers.
+    if level not in LEVEL_SETTINGS:
+        raise ValueError("Invalid level")
+
+    # Return a copy to protect the original settings.
+    return LEVEL_SETTINGS[level].copy()
+
+
+def is_level_complete(deliveries_completed, deliveries_required):
+    """Check whether the player has completed the current level."""
+
+    return deliveries_completed >= deliveries_required
+
+
+def is_final_level(level):
+    """Check whether the player has reached the final level."""
+
+    return level >= MAX_LEVEL

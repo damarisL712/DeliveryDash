@@ -50,3 +50,37 @@ PACKAGE_SPEED_PENALTY = 1
 
 # Minimum movement speed allowed.
 MIN_PLAYER_SPEED = 2
+
+# Traffic vehicle settings.
+VEHICLE_WIDTH = 55
+VEHICLE_HEIGHT = 30
+TRAFFIC_SPEED = 3
+
+# Traffic collision settings.
+TRAFFIC_SLOW_DURATION = 2000
+TRAFFIC_SLOW_PENALTY = 2
+
+# Police collision settings.
+POLICE_TIME_PENALTY = 5
+COLLISION_COOLDOWN = 2000
+
+# Level progression settings.
+MAX_LEVEL = 3
+
+LEVEL_SETTINGS = {
+    1: {
+        "time_limit": 90,
+        "capacity": 2,
+        "vehicle_count": 1
+    },
+    2: {
+        "time_limit": 80,
+        "capacity": 3,
+        "vehicle_count": 3
+    },
+    3: {
+        "time_limit": 70,
+        "capacity": 3,
+        "vehicle_count": 4
+    }
+}
