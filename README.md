@@ -22,11 +22,11 @@ The player wins by completing all three levels and loses if a level's timer expi
 
 ### Start Screen
 
-![Start Screen](assets/NewHomescreen.png)
+![Start Screen](Assets/NewHomescreen.png)
 
 ### Gameplay
 
-![Gameplay](assets/NewGameplay.png)
+![Gameplay](Assets/NewGameplay.png)
 
 
 ## Gameplay Features
