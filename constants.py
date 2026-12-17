@@ -41,3 +41,12 @@ BUILDINGS = [
     (480, 645, 240, 125),    # Warehouse
     (890, 645, 240, 125)     # Apartments
 ]
+
+# Package carrying settings.
+MAX_PACKAGES = 3
+
+# Amount of movement speed lost for each carried package.
+PACKAGE_SPEED_PENALTY = 1
+
+# Minimum movement speed allowed.
+MIN_PLAYER_SPEED = 2

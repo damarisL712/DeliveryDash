@@ -1,6 +1,6 @@
 import pygame
 from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT, BUILDINGS 
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT, BUILDINGS, MAX_PACKAGES
 
 # Load the player image.
 player_image = pygame.image.load(
@@ -129,188 +129,98 @@ def draw_star_rating(screen, x, y, average_rating):
                 8
             )
 
-def draw_pickup_label(screen, package):
-    # Create the font for the pickup label.
-    font = pygame.font.Font(None, 24)
+def draw_pickup_label(screen, package, package_id):
+    """Display the package's unique pickup label."""
 
-    # Create the pickup text.
-    label = font.render(
-        "PICKUP",
-        True,
-        (255, 255, 255)
-    )
+    # Create the label font.
+    font = pygame.font.Font(None, 22)
+
+    # Display the package ID.
+    label = font.render(f"Pickup #{package_id}", True, (255, 255, 255))
 
     # Position the label above the package.
-    x = package["x"] - 10
-    y = package["y"] - 35
-
-    # Draw a dark background behind the label.
-    background = pygame.Rect(
-        x - 6,
-        y - 4,
-        label.get_width() + 12,
-        label.get_height() + 8
-    )
-
-    pygame.draw.rect(
-        screen,
-        (35, 40, 50),
-        background,
-        border_radius=8
-    )
+    label_rect = label.get_rect(center=(package["x"] + 12, package["y"] - 12))
 
     # Draw the label.
-    screen.blit(label, (x, y))
+    screen.blit(label, label_rect)
 
 
-def draw_destination_label(screen, destination):
-    # Create the font for the destination label.
-    font = pygame.font.Font(None, 24)
+def draw_destination_label(screen, destination, package_id):
+    """Display the destination's corresponding package ID."""
 
-    # Create the destination text.
-    label = font.render(
-        "DESTINATION",
-        True,
-        (255, 255, 255)
-    )
+    # Create the label font.
+    font = pygame.font.Font(None, 22)
 
-    # Position the label above the destination marker.
-    x = destination["x"] - 35
-    y = destination["y"] - 35
+    # Display the corresponding package ID.
+    label = font.render(f"Deliver #{package_id}", True, (255, 255, 255))
 
-    # Draw a dark background behind the label.
-    background = pygame.Rect(
-        x - 6,
-        y - 4,
-        label.get_width() + 12,
-        label.get_height() + 8
-    )
-
-    pygame.draw.rect(
-        screen,
-        (35, 40, 50),
-        background,
-        border_radius=8
-    )
+    # Position the label above the destination.
+    label_rect = label.get_rect(center=(destination["x"] + 20, destination["y"] - 12))
 
     # Draw the label.
-    screen.blit(label, (x, y))
+    screen.blit(label, label_rect)
 
 
-def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying):
+def draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed):
+    """Display game progress, driver rating, inventory, and movement speed."""
+
     # Create fonts for the HUD.
     title_font = pygame.font.Font(None, 36)
     subtitle_font = pygame.font.Font(None, 24)
     box_font = pygame.font.Font(None, 28)
 
-    # Draw the dark HUD background across the entire window.
-    pygame.draw.rect(
-        screen,
-        (23, 47, 79),
-        (0, 0, WINDOW_WIDTH, HUD_HEIGHT)
-    )
+    # Draw the HUD background.
+    pygame.draw.rect(screen, (23, 47, 79), (0, 0, WINDOW_WIDTH, HUD_HEIGHT))
 
-    # Create the game title.
-    title_text = title_font.render(
-        "Delivery Dash",
-        True,
-        (255, 255, 255)
-    )
-
-    # Draw the title on the left.
+    # Display the game title.
+    title_text = title_font.render("Delivery Dash", True, (255, 255, 255))
     screen.blit(title_text, (20, 12))
 
-    # Create the instruction text.
-    subtitle_text = subtitle_font.render(
-        "Pick up packages, deliver quickly, and earn a high driver rating!",
-        True,
-        (255, 255, 255)
-    )
+    # Display the player's current inventory.
+    inventory_text = subtitle_font.render(f"Carrying: {len(carried_packages)}/{MAX_PACKAGES}", True, (255, 255, 255))
+    screen.blit(inventory_text, (350, 20))
 
-    # Draw the instructions beside the title.
-    screen.blit(subtitle_text, (250, 20))
+    # Display the player's current movement speed.
+    speed_text = subtitle_font.render(f"Speed: {current_speed}", True, (255, 255, 255))
+    screen.blit(speed_text, (600, 20))
 
-    # Draw a line across the entire window.
-    pygame.draw.line(
-        screen,
-        (180, 200, 220),
-        (0, 55),
-        (WINDOW_WIDTH, 55),
-        2
-    )
+    # Get the IDs of the packages currently being carried.
+    package_ids = ", ".join(str(package["id"]) for package in carried_packages)
 
-    # Set the position for all stat boxes.
+    # Display None if the inventory is empty.
+    if not package_ids:
+        package_ids = "None"
+
+    # Display the carried package IDs.
+    packages_text = subtitle_font.render(f"Packages: {package_ids}", True, (255, 255, 255))
+    screen.blit(packages_text, (850, 20))
+
+    # Draw a divider between the title and stat boxes.
+    pygame.draw.line(screen, (180, 200, 220), (0, 55), (WINDOW_WIDTH, 55), 2)
+
+    # Set the stat box position and height.
     box_y = 68
     box_height = 45
 
-    # Draw the timer box.
-    draw_stat_box(
-        screen,
-        15,
-        box_y,
-        250,
-        box_height,
-        f"Time: {format_time(time_remaining)}",
-        box_font
-    )
+    # Display the remaining time.
+    draw_stat_box(screen, 15, box_y, 250, box_height, f"Time: {format_time(time_remaining)}", box_font)
 
-    # Draw the score box.
-    draw_stat_box(
-        screen,
-        275,
-        box_y,
-        250,
-        box_height,
-        f"Score: {score}",
-        box_font
-    )
+    # Display the player's score.
+    draw_stat_box(screen, 275, box_y, 250, box_height, f"Score: {score}", box_font)
 
-    # Draw the deliveries box.
-    draw_stat_box(
-        screen,
-        535,
-        box_y,
-        280,
-        box_height,
-        f"Deliveries: {deliveries_completed}/5",
-        box_font
-    )
+    # Display the number of completed deliveries.
+    draw_stat_box(screen, 535, box_y, 280, box_height, f"Deliveries: {deliveries_completed}/5", box_font)
 
     # Draw the driver rating box.
-    pygame.draw.rect(
-        screen,
-        (20, 35, 55),
-        (825, box_y, 360, box_height),
-        border_radius=14
-    )
+    pygame.draw.rect(screen, (20, 35, 55), (825, box_y, 360, box_height), border_radius=14)
+    pygame.draw.rect(screen, (255, 255, 255), (825, box_y, 360, box_height), width=3, border_radius=14)
 
-    # Draw the white border around the rating box.
-    pygame.draw.rect(
-        screen,
-        (255, 255, 255),
-        (825, box_y, 360, box_height),
-        width=3,
-        border_radius=14
-    )
-
-    # Create the Driver Rating label.
-    rating_text = box_font.render(
-        "Driver Rating:",
-        True,
-        (255, 255, 255)
-    )
-
-    # Draw the rating label.
+    # Display the driver rating label.
+    rating_text = box_font.render("Driver Rating:", True, (255, 255, 255))
     screen.blit(rating_text, (840, box_y + 11))
 
-    # Draw the stars.
-    draw_star_rating(
-        screen,
-        1020,
-        box_y + 22,
-        average_rating
-    )
-
+    # Display the player's average star rating.
+    draw_star_rating(screen, 1020, box_y + 22, average_rating)
 
 def draw_delivery_message(screen, message):
     # Create the font for the delivery message.

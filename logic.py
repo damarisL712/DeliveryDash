@@ -1,5 +1,6 @@
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
-from constants import PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT, BUILDINGS
+from constants import PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT, BUILDINGS, MAX_PACKAGES
+from constants import PACKAGE_SPEED_PENALTY, MIN_PLAYER_SPEED
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -58,9 +59,11 @@ def collides_with_building(position):
     # No building collisions were found.
     return False
 
-def can_pick_up_package(player, package, carrying):
-    # Do not allow another pickup if the player already has a package.
-    if carrying:
+def can_pick_up_package(player, package, carried_packages, capacity=MAX_PACKAGES):
+    """Return True if the player overlaps a package and has inventory space."""
+
+    # Prevent pickup if the player has reached maximum capacity.
+    if len(carried_packages) >= capacity:
         return False
 
     # Check whether the player overlaps the package horizontally.
@@ -75,13 +78,18 @@ def can_pick_up_package(player, package, carrying):
         and player["y"] + PLAYER_SIZE > package["y"]
     )
 
-    # Pickup is allowed when the player overlaps the package.
+    # Allow pickup if the player overlaps the package.
     return horizontal_overlap and vertical_overlap
 
-def can_deliver_package(player, destination, carrying):
-    # The player cannot deliver anything without carrying a package.
-    if not carrying:
+def can_deliver_package(player, package, carried_packages):
+    """Return True if the player carries the package and reaches its destination."""
+
+    # Prevent delivery if the player is not carrying this package.
+    if package not in carried_packages:
         return False
+
+    # Get the destination assigned to this package.
+    destination = package["destination"]
 
     # Check whether the player overlaps the destination horizontally.
     horizontal_overlap = (
@@ -95,9 +103,8 @@ def can_deliver_package(player, destination, carrying):
         and player["y"] + PLAYER_SIZE > destination["y"]
     )
 
-    # Delivery is allowed when the player overlaps the destination.
+    # Allow delivery if the player overlaps the correct destination.
     return horizontal_overlap and vertical_overlap
-
 def calculate_score(deliveries_completed):
     # Each completed delivery is worth 100 points.
     return deliveries_completed * 100
@@ -148,3 +155,15 @@ def has_won(deliveries_completed, deliveries_required):
 def has_lost(time_remaining):
     # The player loses when the timer reaches zero or below.
     return time_remaining <= 0
+
+def calculate_player_speed(carried_packages):
+    """Calculate movement speed based on the number of carried packages."""
+
+    # Calculate how much speed is lost from carrying packages.
+    speed_penalty = len(carried_packages) * PACKAGE_SPEED_PENALTY
+
+    # Subtract the penalty from the player's normal speed.
+    speed = PLAYER_SPEED - speed_penalty
+
+    # Prevent the player from moving below the minimum speed.
+    return max(MIN_PLAYER_SPEED, speed)

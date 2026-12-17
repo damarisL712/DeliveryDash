@@ -1,6 +1,8 @@
 import pygame
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE
-from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score, calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, MAX_PACKAGES
+from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
+from logic import calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
+from logic import calculate_player_speed
 from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message, draw_city_background, draw_pickup_label, draw_destination_label
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
 
@@ -21,36 +23,43 @@ def main():
     # Set the player's starting position.
     player = {"x": 375, "y": 200}
 
-    # Store the package pickup locations around the expanded city.
-    package_locations = [
-        {"x": 160, "y": 320},   # Cafe
-        {"x": 580, "y": 320},   # Market
-        {"x": 990, "y": 320},   # Bakery
-        {"x": 160, "y": 550},   # Shop
-        {"x": 580, "y": 550}    # Restaurant
+    # Store each package with its unique ID, pickup location, and destination.
+    packages = [
+        {
+            "id": 1,
+            "pickup": {"x": 160, "y": 320},
+            "destination": {"x": 990, "y": 550}
+        },
+        {
+            "id": 2,
+            "pickup": {"x": 580, "y": 320},
+            "destination": {"x": 160, "y": 580}
+        },
+        {
+            "id": 3,
+            "pickup": {"x": 990, "y": 320},
+            "destination": {"x": 580, "y": 580}
+        },
+        {
+            "id": 4,
+            "pickup": {"x": 160, "y": 550},
+            "destination": {"x": 990, "y": 580}
+        },
+        {
+            "id": 5,
+            "pickup": {"x": 580, "y": 550},
+            "destination": {"x": 160, "y": 320}
+        }
     ]
 
-    # Store the delivery destinations around the expanded city.
-    destination_locations = [
-        {"x": 990, "y": 550},   # Office
-        {"x": 160, "y": 600},   # Pharmacy
-        {"x": 580, "y": 600},   # Warehouse
-        {"x": 990, "y": 600},   # Apartments
-        {"x": 160, "y": 320}    # Cafe
-    ]
+    # Store packages that are available for pickup.
+    available_packages = packages.copy()
 
-    # Start with the first delivery.
-    current_delivery = 0
+    # Store packages currently carried by the player.
+    carried_packages = []
 
-    # Set the first package and destination.
-    package = package_locations[current_delivery]
-    destination = destination_locations[current_delivery]
-
-    # The player starts without a package.
-    carrying = False
-
-    # The package starts available for pickup.
-    package_available = True
+    # Store packages that have been successfully delivered.
+    delivered_packages = []
 
     # Track how many deliveries have been completed.
     deliveries_completed = 0
@@ -139,38 +148,43 @@ def main():
 
             # Restart the game with R.
             if keys[pygame.K_r]:
-                # Reset the player position.
+
+                # Reset the player's starting position.
                 player = {"x": 375, "y": 200}
 
-                # Start again with the first delivery.
-                current_delivery = 0
-                package = package_locations[current_delivery]
-                destination = destination_locations[current_delivery]
+                # Reset all packages and remove previous pickup times.
+                available_packages = []
+                for package in packages:
+                    package.pop("picked_up_at", None)
+                    available_packages.append(package)
 
-                # Reset package state.
-                carrying = False
-                package_available = True
+                # Reset the player's inventory and completed packages.
+                carried_packages = []
+                delivered_packages = []
 
-                # Reset progress.
+                # Reset deliveries and score.
                 deliveries_completed = 0
                 score = 0
 
-                # Reset the timer.
+                # Reset the game timer.
                 time_remaining = 90
                 last_timer_update = pygame.time.get_ticks()
 
-                # Reset the delivery ratings.
+                # Reset the driver's ratings.
                 ratings = []
                 average_rating = 0.0
 
-                # Restart the individual delivery timer.
-                delivery_start_time = pygame.time.get_ticks()
+                # Reset the delivery notification.
+                delivery_message = ""
+                delivery_message_start = 0
 
-                # Leave the Game Over screen.
+                # Reset the game states.
                 game_over = False
+                game_won = False
 
             # Skip normal gameplay while the Game Over screen is active.
             continue
+
 
         # Show the win screen after all five deliveries are completed.
         if game_won:
@@ -213,83 +227,83 @@ def main():
             # Skip normal gameplay while the win screen is active.
             continue
 
-        # Check which keyboard keys are currently being held down.
+        # Get the keys currently being pressed.
         keys = pygame.key.get_pressed()
 
-        # Move the player left with A or the left arrow key.
+        # Calculate movement speed based on the carried packages.
+        current_speed = calculate_player_speed(carried_packages)
+
+        # Move the player left.
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-            player = move_player(player, "left", PLAYER_SPEED)
+            player = move_player(player, "left", current_speed)
 
-        # Move the player right with D or the right arrow key.
+        # Move the player right.
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-            player = move_player(player, "right", PLAYER_SPEED)
+            player = move_player(player, "right", current_speed)
 
-        # Move the player up with W or the up arrow key.
+        # Move the player up.
         if keys[pygame.K_w] or keys[pygame.K_UP]:
-            player = move_player(player, "up", PLAYER_SPEED)
+            player = move_player(player, "up", current_speed)
 
-        # Move the player down with S or the down arrow key.
+        # Move the player down.
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-            player = move_player(player, "down", PLAYER_SPEED)
+            player = move_player(player, "down", current_speed)
 
-        # Check whether the player can pick up the package.
-        if package_available and can_pick_up_package(player, package, carrying):
-            carrying = True
-            package_available = False
+        # Check each available package for pickup.
+        for package in available_packages.copy():
 
-        # Check whether the player can deliver the package.
-        if can_deliver_package(player, destination, carrying):
-            # The player is no longer carrying the package.
-            carrying = False
+            # Check if the player overlaps the package and has inventory space.
+            if can_pick_up_package(player, package["pickup"], carried_packages, MAX_PACKAGES):
 
-            # Increase the completed delivery count.
-            deliveries_completed += 1
+                # Record when the package was picked up.
+                package["picked_up_at"] = pygame.time.get_ticks()
 
-            # Find how many seconds were used for this delivery.
-            delivery_time_used = (pygame.time.get_ticks() - delivery_start_time) // 1000
+                # Add the package to the player's inventory.
+                carried_packages.append(package)
 
-            # Find how much of the 30-second delivery time remains.
-            delivery_time_remaining = max(0, delivery_time_limit - delivery_time_used)
+                # Remove the package from the available packages.
+                available_packages.remove(package)
 
-            # Calculate the star rating for this delivery.
-            delivery_rating = calculate_delivery_rating(
-                delivery_time_remaining,
-                delivery_time_limit
-            )
+        # Check each carried package for delivery.
+        for package in carried_packages.copy():
 
-            # Save this delivery's rating.
-            ratings.append(delivery_rating)
+            # Check if the player has reached the package's destination.
+            if can_deliver_package(player, package, carried_packages):
 
-            # Calculate the player's overall driver rating.
-            average_rating = calculate_average_rating(ratings)
+                # Remove the package from the player's inventory.
+                carried_packages.remove(package)
 
-            # Update the score based on completed deliveries.
-            score = calculate_score(deliveries_completed)
+                # Add the package to the completed deliveries.
+                delivered_packages.append(package)
 
-            # Show a delivery complete message.
-            delivery_message = "Delivery Complete!"
+                # Update the number of completed deliveries.
+                deliveries_completed = len(delivered_packages)
 
-            # Remember when the message started.
-            delivery_message_start = pygame.time.get_ticks()
+                # Calculate how long the delivery took.
+                delivery_time_used = (pygame.time.get_ticks() - package["picked_up_at"]) // 1000
 
-            # Check whether the player has completed all required deliveries.
-            if has_won(deliveries_completed, 5):
-                game_won = True
+                # Calculate the remaining delivery time.
+                delivery_time_remaining = max(0, delivery_time_limit - delivery_time_used)
 
-            # Move to the next delivery if there are still deliveries remaining.
-            if deliveries_completed < 5:
-                current_delivery += 1
+                # Calculate and store the delivery rating.
+                delivery_rating = calculate_delivery_rating(delivery_time_remaining, delivery_time_limit)
+                ratings.append(delivery_rating)
 
-                # Set the next package and destination.
-                package = package_locations[current_delivery]
-                destination = destination_locations[current_delivery]
+                # Update the average driver rating.
+                average_rating = calculate_average_rating(ratings)
 
-                # Start timing the new delivery.
-                delivery_start_time = pygame.time.get_ticks()
+                # Update the player's score.
+                score = calculate_score(deliveries_completed)
 
-                # Make the next package available for pickup.
-                package_available = True
-            
+                # Display a successful delivery message.
+                delivery_message = f"Package #{package['id']} Delivered!"
+                delivery_message_start = pygame.time.get_ticks()
+
+                # Check if all packages have been delivered.
+                if has_won(deliveries_completed, len(packages)):
+                    game_won = True
+
+
         ##------ Timer ------##
 
         # Get the current Pygame time in milliseconds.
@@ -304,23 +318,27 @@ def main():
         if has_lost(time_remaining):
             game_over = True
 
-        # Draw the city play area.
+        # Draw the city background.
         draw_city_background(screen)
 
-        # Draw the player
+        # Draw all available packages and their pickup labels.
+        for package in available_packages:
+            draw_package(screen, package["pickup"])
+            draw_pickup_label(screen, package["pickup"], package["id"])
+
+        # Draw the destinations of all carried packages.
+        for package in carried_packages:
+            draw_destination(screen, package["destination"])
+            draw_destination_label(screen, package["destination"], package["id"])
+
+        # Draw the player above the packages and destinations.
         draw_player(screen, player)
 
-        # Draw the active package and its pickup label.
-        if package_available:
-            draw_package(screen, package)
-            draw_pickup_label(screen, package)
+        # Recalculate speed after any pickups or deliveries.
+        current_speed = calculate_player_speed(carried_packages)
 
-        # Draw the active destination and its label.
-        draw_destination(screen, destination)
-        draw_destination_label(screen, destination)
-
-        # Draw the player's score and delivery progress.
-        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying)
+        # Draw the HUD with the updated inventory information.
+        draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed)
 
         # Show the delivery message for two seconds.
         if delivery_message != "":
