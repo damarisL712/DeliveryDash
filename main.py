@@ -1,9 +1,11 @@
 import pygame
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, MAX_PACKAGES
+from constants import TRAFFIC_SPEED, TRAFFIC_SLOW_DURATION, POLICE_TIME_PENALTY, COLLISION_COOLDOWN
 from logic import move_player, can_pick_up_package, can_deliver_package, calculate_score
 from logic import calculate_average_rating, calculate_delivery_rating, update_time, has_lost, has_won
-from logic import calculate_player_speed
-from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message, draw_city_background, draw_pickup_label, draw_destination_label
+from logic import calculate_player_speed, move_vehicle, collides_with_vehicle, calculate_traffic_speed
+from graphics import draw_player, draw_package, draw_destination, draw_hud, draw_delivery_message
+from graphics import draw_city_background, draw_pickup_label, draw_destination_label, draw_vehicle
 from screens import draw_start_screen, draw_game_over_screen, draw_win_screen
 
 
@@ -22,6 +24,22 @@ def main():
 
     # Set the player's starting position.
     player = {"x": 375, "y": 200}
+
+
+    # Store the moving traffic vehicles.
+    starting_vehicles = [
+        {"x": 100, "y": 310, "speed": TRAFFIC_SPEED, "type": "traffic", "color": (185, 75, 75)},
+        {"x": 900, "y": 365, "speed": -TRAFFIC_SPEED, "type": "traffic", "color": (210, 160, 65)},
+        {"x": 500, "y": 535, "speed": TRAFFIC_SPEED, "type": "traffic", "color": (65, 140, 190)},
+        {"x": 1000, "y": 590, "speed": -4, "type": "police"}
+    ]
+
+    # Create the active vehicles.
+    vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+
+    # Track temporary collision penalties.
+    slowed_until = 0
+    collision_cooldown_until = 0
 
     # Store each package with its unique ID, pickup location, and destination.
     packages = [
@@ -152,6 +170,11 @@ def main():
                 # Reset the player's starting position.
                 player = {"x": 375, "y": 200}
 
+                # Reset traffic vehicles and collision penalties.
+                vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+                slowed_until = 0
+                collision_cooldown_until = 0
+
                 # Reset all packages and remove previous pickup times.
                 available_packages = []
                 for package in packages:
@@ -201,6 +224,11 @@ def main():
             if keys[pygame.K_r]:
                 player = {"x": 375, "y": 200}
 
+                # Reset traffic vehicles and collision penalties.
+                vehicles = [vehicle.copy() for vehicle in starting_vehicles]
+                slowed_until = 0
+                collision_cooldown_until = 0
+
                 current_delivery = 0
                 package = package_locations[current_delivery]
                 destination = destination_locations[current_delivery]
@@ -230,8 +258,11 @@ def main():
         # Get the keys currently being pressed.
         keys = pygame.key.get_pressed()
 
-        # Calculate movement speed based on the carried packages.
-        current_speed = calculate_player_speed(carried_packages)
+        # Check whether the traffic slowdown is still active.
+        slowed = pygame.time.get_ticks() < slowed_until
+
+        # Calculate speed using package weight and traffic penalties.
+        current_speed = calculate_traffic_speed(carried_packages, slowed)
 
         # Move the player left.
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
@@ -248,6 +279,37 @@ def main():
         # Move the player down.
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
             player = move_player(player, "down", current_speed)
+
+        # Get the current game time.
+        current_time = pygame.time.get_ticks()
+
+        # Move all traffic vehicles.
+        vehicles = [move_vehicle(vehicle) for vehicle in vehicles]
+
+        # Check for vehicle collisions.
+        for vehicle in vehicles:
+
+            if collides_with_vehicle(player, vehicle) and current_time >= collision_cooldown_until:
+
+                # Prevent repeated penalties every frame.
+                collision_cooldown_until = current_time + COLLISION_COOLDOWN
+
+                if vehicle["type"] == "police":
+
+                    # Deduct time after colliding with a police car.
+                    time_remaining = update_time(time_remaining, POLICE_TIME_PENALTY)
+                    delivery_message = "Police Collision! -5 Seconds"
+
+                else:
+
+                    # Temporarily slow the player after hitting traffic.
+                    slowed_until = current_time + TRAFFIC_SLOW_DURATION
+                    delivery_message = "Traffic Collision! Slowed Down"
+
+                # Display the collision notification.
+                delivery_message_start = current_time
+
+                break
 
         # Check each available package for pickup.
         for package in available_packages.copy():
@@ -330,12 +392,17 @@ def main():
         for package in carried_packages:
             draw_destination(screen, package["destination"])
             draw_destination_label(screen, package["destination"], package["id"])
+        
+        # Draw all moving vehicles.
+        for vehicle in vehicles:
+            draw_vehicle(screen, vehicle)
 
         # Draw the player above the packages and destinations.
         draw_player(screen, player)
 
-        # Recalculate speed after any pickups or deliveries.
-        current_speed = calculate_player_speed(carried_packages)
+        # Update the HUD with the current movement speed.
+        slowed = pygame.time.get_ticks() < slowed_until
+        current_speed = calculate_traffic_speed(carried_packages, slowed)
 
         # Draw the HUD with the updated inventory information.
         draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carried_packages, current_speed)

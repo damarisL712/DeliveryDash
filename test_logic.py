@@ -8,7 +8,8 @@ from logic import update_time
 from logic import has_won
 from logic import has_lost
 from logic import collides_with_building
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT
+from logic import calculate_player_speed, move_vehicle, collides_with_vehicle, calculate_traffic_speed
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT, VEHICLE_WIDTH
 
 
 ##------ Player movement ------#
@@ -125,6 +126,60 @@ def test_move_player_does_not_modify_original_position():
     assert position == {"x": 375, "y": 200}
     assert result == {"x": 380, "y": 200}
 
+def test_can_pick_up_package_when_carrying_one():
+    # The player still has two available inventory spaces.
+    player = {"x": 300, "y": 320}
+    package = {"x": 300, "y": 320}
+    carried_packages = [{"id": 1}]
+
+    assert can_pick_up_package(player, package, carried_packages) is True
+
+
+def test_can_pick_up_package_when_one_space_remains():
+    # The player has exactly one inventory space remaining.
+    player = {"x": 300, "y": 320}
+    package = {"x": 300, "y": 320}
+    carried_packages = [{"id": 1}, {"id": 2}]
+
+    assert can_pick_up_package(player, package, carried_packages) is True
+
+
+def test_cannot_pick_up_package_with_zero_capacity():
+    # The player has no available carrying capacity.
+    player = {"x": 300, "y": 320}
+    package = {"x": 300, "y": 320}
+    carried_packages = []
+
+    assert can_pick_up_package(player, package, carried_packages, 0) is False
+
+def test_can_deliver_while_carrying_multiple_packages():
+    # Carry two packages with different destinations.
+    player = {"x": 600, "y": 320}
+    package1 = {"id": 1, "destination": {"x": 600, "y": 320}}
+    package2 = {"id": 2, "destination": {"x": 900, "y": 320}}
+    carried_packages = [package1, package2]
+
+    assert can_deliver_package(player, package1, carried_packages) is True
+
+def test_cannot_deliver_package_not_in_inventory():
+    # Carry package 2 but attempt to deliver package 1.
+    player = {"x": 600, "y": 320}
+    package1 = {"id": 1, "destination": {"x": 600, "y": 320}}
+    package2 = {"id": 2, "destination": {"x": 900, "y": 320}}
+    carried_packages = [package2]
+
+    assert can_deliver_package(player, package1, carried_packages) is False
+
+def test_can_deliver_second_package_first():
+    # Arrive at the second package's destination first.
+    player = {"x": 900, "y": 320}
+    package1 = {"id": 1, "destination": {"x": 600, "y": 320}}
+    package2 = {"id": 2, "destination": {"x": 900, "y": 320}}
+    carried_packages = [package1, package2]
+
+    assert can_deliver_package(player, package2, carried_packages) is True
+    assert can_deliver_package(player, package1, carried_packages) is False
+
 ##------ Building collision tests ------##
 
 def test_player_collides_inside_building():
@@ -207,84 +262,116 @@ def test_player_can_move_toward_building_without_collision():
 ##------ Package pickup logic ------##
 
 def test_can_pick_up_package_when_player_is_on_package():
-    # Player and package are at the same position.
-    player = {"x": 100, "y": 100}
-    package = {"x": 100, "y": 100}
+    # Place the player directly on the package.
+    player = {"x": 300, "y": 320}
+    package = {"x": 300, "y": 320}
+    carried_packages = []
 
-    # The player is not already carrying a package.
-    result = can_pick_up_package(player, package, False)
-
-    # The pickup should be allowed.
-    assert result is True
+    assert can_pick_up_package(player, package, carried_packages) is True
 
 
 def test_cannot_pick_up_package_when_player_is_not_on_package():
-    # Player and package are in different positions.
-    player = {"x": 100, "y": 100}
-    package = {"x": 200, "y": 200}
+    # Place the player far away from the package.
+    player = {"x": 300, "y": 320}
+    package = {"x": 600, "y": 320}
+    carried_packages = []
 
-    # The pickup should not be allowed.
-    result = can_pick_up_package(player, package, False)
-
-    assert result is False
+    assert can_pick_up_package(player, package, carried_packages) is False
 
 
-def test_cannot_pick_up_package_when_already_carrying():
-    # Player is standing on the package.
-    player = {"x": 100, "y": 100}
-    package = {"x": 100, "y": 100}
+def test_cannot_pick_up_package_when_inventory_is_full():
+    # Fill the player's inventory.
+    player = {"x": 300, "y": 320}
+    package = {"x": 300, "y": 320}
+    carried_packages = [{"id": 1}, {"id": 2}, {"id": 3}]
 
-    # The player is already carrying another package.
-    result = can_pick_up_package(player, package, True)
-
-    assert result is False
+    assert can_pick_up_package(player, package, carried_packages) is False
 
 ##------ Delivery Logic ------##
+
 def test_can_deliver_package_at_correct_destination():
-    # Player is at the correct delivery location.
-    player = {"x": 300, "y": 200}
-    destination = {"x": 300, "y": 200}
+    # Place the player at the correct destination.
+    player = {"x": 600, "y": 320}
+    package = {"id": 1, "destination": {"x": 600, "y": 320}}
+    carried_packages = [package]
 
-    # The player is carrying a package.
-    result = can_deliver_package(player, destination, True)
-
-    # The delivery should be allowed.
-    assert result is True
+    assert can_deliver_package(player, package, carried_packages) is True
 
 
 def test_cannot_deliver_without_package():
-    # Player is at the correct delivery location.
-    player = {"x": 300, "y": 200}
-    destination = {"x": 300, "y": 200}
+    # Place the player at the destination with an empty inventory.
+    player = {"x": 600, "y": 320}
+    package = {"id": 1, "destination": {"x": 600, "y": 320}}
+    carried_packages = []
 
-    # The player is not carrying a package.
-    result = can_deliver_package(player, destination, False)
-
-    # The delivery should not be allowed.
-    assert result is False
+    assert can_deliver_package(player, package, carried_packages) is False
 
 
 def test_cannot_deliver_at_wrong_destination():
-    # Player is not at the delivery location.
-    player = {"x": 100, "y": 100}
-    destination = {"x": 300, "y": 200}
+    # Place the player away from the package's destination.
+    player = {"x": 300, "y": 320}
+    package = {"id": 1, "destination": {"x": 600, "y": 320}}
+    carried_packages = [package]
 
-    # The player is carrying a package.
-    result = can_deliver_package(player, destination, True)
+    assert can_deliver_package(player, package, carried_packages) is False
 
-    # The delivery should not be allowed.
-    assert result is False
 
 def test_can_deliver_when_player_overlaps_destination():
-    # The player overlaps part of the delivery destination.
-    player = {"x": 580, "y": 400}
-    destination = {"x": 600, "y": 400}
+    # Place the player partially over the destination.
+    player = {"x": 580, "y": 320}
+    package = {"id": 1, "destination": {"x": 600, "y": 320}}
+    carried_packages = [package]
 
-    # The player is carrying a package.
-    result = can_deliver_package(player, destination, True)
+    assert can_deliver_package(player, package, carried_packages) is True
 
-    # Overlapping the destination should allow delivery.
-    assert result is True
+
+##------ Weight-based movement speed tests ------##
+
+def test_player_speed_without_packages():
+    # The player should move at full speed.
+    carried_packages = []
+
+    assert calculate_player_speed(carried_packages) == 5
+
+
+def test_player_speed_with_one_package():
+    # One package should reduce speed by one.
+    carried_packages = [{"id": 1}]
+
+    assert calculate_player_speed(carried_packages) == 4
+
+
+def test_player_speed_with_two_packages():
+    # Two packages should reduce speed by two.
+    carried_packages = [{"id": 1}, {"id": 2}]
+
+    assert calculate_player_speed(carried_packages) == 3
+
+
+def test_player_speed_with_full_inventory():
+    # A full inventory should reduce speed to the minimum.
+    carried_packages = [{"id": 1}, {"id": 2}, {"id": 3}]
+
+    assert calculate_player_speed(carried_packages) == 2
+
+
+def test_player_speed_cannot_go_below_minimum():
+    # Simulate an inventory exceeding the maximum capacity.
+    carried_packages = [{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}, {"id": 5}]
+
+    assert calculate_player_speed(carried_packages) == 2
+
+
+def test_player_speed_increases_after_delivery():
+    # Start with two packages.
+    carried_packages = [{"id": 1}, {"id": 2}]
+
+    assert calculate_player_speed(carried_packages) == 3
+
+    # Simulate delivering one package.
+    carried_packages.pop()
+
+    assert calculate_player_speed(carried_packages) == 4
 
 ##------ Scoring System ------##
 def test_score_with_zero_deliveries():
@@ -433,3 +520,85 @@ def test_has_lost_if_time_is_negative():
     result = has_lost(-1)
 
     assert result is True
+
+##------ Traffic movement tests ------##
+
+def test_vehicle_moves_right():
+    vehicle = {"x": 100, "y": 310, "speed": 3}
+    assert move_vehicle(vehicle)["x"] == 103
+
+
+def test_vehicle_moves_left():
+    vehicle = {"x": 100, "y": 310, "speed": -3}
+    assert move_vehicle(vehicle)["x"] == 97
+
+
+def test_vehicle_wraps_right_boundary():
+    vehicle = {"x": WINDOW_WIDTH - 1, "y": 310, "speed": 3}
+    assert move_vehicle(vehicle)["x"] == -VEHICLE_WIDTH
+
+
+def test_vehicle_wraps_left_boundary():
+    vehicle = {"x": -VEHICLE_WIDTH + 1, "y": 310, "speed": -3}
+    assert move_vehicle(vehicle)["x"] == WINDOW_WIDTH
+
+
+def test_vehicle_original_position_unchanged():
+    vehicle = {"x": 100, "y": 310, "speed": 3}
+    move_vehicle(vehicle)
+    assert vehicle["x"] == 100
+
+
+##------ Vehicle collision tests ------##
+
+def test_player_collides_with_vehicle():
+    player = {"x": 100, "y": 310}
+    vehicle = {"x": 100, "y": 310}
+    assert collides_with_vehicle(player, vehicle) is True
+
+
+def test_player_does_not_collide_with_vehicle():
+    player = {"x": 100, "y": 310}
+    vehicle = {"x": 500, "y": 310}
+    assert collides_with_vehicle(player, vehicle) is False
+
+
+def test_player_touches_vehicle_edge():
+    player = {"x": 100, "y": 310}
+    vehicle = {"x": 100 + PLAYER_SIZE, "y": 310}
+    assert collides_with_vehicle(player, vehicle) is False
+
+
+def test_player_partially_overlaps_vehicle():
+    player = {"x": 100, "y": 310}
+    vehicle = {"x": 100 + PLAYER_SIZE - 1, "y": 310}
+    assert collides_with_vehicle(player, vehicle) is True
+
+
+##------ Traffic slowdown tests ------##
+
+def test_normal_speed_without_collision():
+    assert calculate_traffic_speed([], False) == 5
+
+
+def test_speed_after_traffic_collision():
+    assert calculate_traffic_speed([], True) == 3
+
+
+def test_speed_with_package_and_collision():
+    assert calculate_traffic_speed([{"id": 1}], True) == 2
+
+
+def test_traffic_speed_never_reaches_zero():
+    packages = [{"id": 1}, {"id": 2}, {"id": 3}]
+    assert calculate_traffic_speed(packages, True) == 1
+
+
+##------ Police penalty tests ------##
+
+def test_police_collision_time_penalty():
+    assert update_time(30, 5) == 25
+
+
+def test_police_penalty_cannot_make_time_negative():
+    assert update_time(3, 5) == 0

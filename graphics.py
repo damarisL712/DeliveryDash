@@ -1,6 +1,7 @@
 import pygame
 from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT, BUILDINGS, MAX_PACKAGES
+from constants import VEHICLE_WIDTH, VEHICLE_HEIGHT
 
 # Load the player image.
 player_image = pygame.image.load(
@@ -417,3 +418,33 @@ def draw_building_label(screen, text, x, y):
 
     # Draw the text on top.
     screen.blit(label, (x, y))
+
+def draw_vehicle(screen, vehicle):
+    """Draw a traffic vehicle or police car."""
+
+    x = vehicle["x"]
+    y = vehicle["y"]
+
+    # Select the vehicle's body color.
+    if vehicle["type"] == "police":
+        color = (35, 65, 130)
+    else:
+        color = vehicle["color"]
+
+    # Draw the vehicle body.
+    pygame.draw.rect(screen, color, (x, y, VEHICLE_WIDTH, VEHICLE_HEIGHT), border_radius=7)
+
+    # Draw the windows.
+    pygame.draw.rect(screen, (170, 210, 230), (x + 12, y + 5, 10, 20), border_radius=2)
+    pygame.draw.rect(screen, (170, 210, 230), (x + 34, y + 5, 10, 20), border_radius=2)
+
+    # Draw the wheels.
+    pygame.draw.rect(screen, (25, 25, 25), (x + 8, y - 3, 10, 5))
+    pygame.draw.rect(screen, (25, 25, 25), (x + 37, y - 3, 10, 5))
+    pygame.draw.rect(screen, (25, 25, 25), (x + 8, y + 28, 10, 5))
+    pygame.draw.rect(screen, (25, 25, 25), (x + 37, y + 28, 10, 5))
+
+    # Draw police lights.
+    if vehicle["type"] == "police":
+        pygame.draw.rect(screen, (255, 40, 40), (x + 24, y + 7, 7, 8))
+        pygame.draw.rect(screen, (40, 100, 255), (x + 24, y + 15, 7, 8))

@@ -1,6 +1,7 @@
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
 from constants import PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT, BUILDINGS, MAX_PACKAGES
-from constants import PACKAGE_SPEED_PENALTY, MIN_PLAYER_SPEED
+from constants import PACKAGE_SPEED_PENALTY, MIN_PLAYER_SPEED, TRAFFIC_SLOW_PENALTY
+from constants import VEHICLE_WIDTH, VEHICLE_HEIGHT, TRAFFIC_SLOW_PENALTY
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -167,3 +168,51 @@ def calculate_player_speed(carried_packages):
 
     # Prevent the player from moving below the minimum speed.
     return max(MIN_PLAYER_SPEED, speed)
+
+def move_vehicle(vehicle):
+    """Move a traffic vehicle and wrap it around the map."""
+
+    # Copy the vehicle to avoid modifying the original dictionary.
+    updated_vehicle = vehicle.copy()
+
+    # Move the vehicle horizontally.
+    updated_vehicle["x"] += vehicle["speed"]
+
+    # Return the vehicle to the opposite side of the map.
+    if updated_vehicle["x"] >= WINDOW_WIDTH:
+        updated_vehicle["x"] = -VEHICLE_WIDTH
+
+    elif updated_vehicle["x"] <= -VEHICLE_WIDTH:
+        updated_vehicle["x"] = WINDOW_WIDTH
+
+    return updated_vehicle
+
+
+def collides_with_vehicle(player, vehicle):
+    """Return True if the player overlaps a vehicle."""
+
+    horizontal_overlap = (
+        player["x"] < vehicle["x"] + VEHICLE_WIDTH
+        and player["x"] + PLAYER_SIZE > vehicle["x"]
+    )
+
+    vertical_overlap = (
+        player["y"] < vehicle["y"] + VEHICLE_HEIGHT
+        and player["y"] + PLAYER_SIZE > vehicle["y"]
+    )
+
+    return horizontal_overlap and vertical_overlap
+
+
+def calculate_traffic_speed(carried_packages, slowed):
+    """Calculate player speed while accounting for traffic collisions."""
+
+    # Calculate the normal weight-based speed.
+    speed = calculate_player_speed(carried_packages)
+
+    # Apply an additional penalty after a traffic collision.
+    if slowed:
+        speed -= TRAFFIC_SLOW_PENALTY
+
+    # Prevent the player from becoming completely immobile.
+    return max(1, speed)
