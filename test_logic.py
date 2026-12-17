@@ -7,87 +7,80 @@ from logic import calculate_average_rating
 from logic import update_time
 from logic import has_won
 from logic import has_lost
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT
 
 
 ##------ Player movement ------#
 
 def test_move_player_right():
-    # Start the player at a known position.
-    position = {"x": 100, "y": 100}
+    # Start the player inside the playable area.
+    position = {"x": 100, "y": 200}
 
-    # Move the player to the right by 5 pixels.
+    # Move the player right by 5 pixels.
     result = move_player(position, "right", 5)
 
-    # The x position should increase while y stays the same.
-    assert result == {"x": 105, "y": 100}
+    assert result == {"x": 105, "y": 200}
 
 
 def test_move_player_left():
-    # Start the player at a known position.
-    position = {"x": 100, "y": 100}
+    # Start the player inside the playable area.
+    position = {"x": 100, "y": 200}
 
-    # Move the player to the left by 5 pixels.
+    # Move the player left by 5 pixels.
     result = move_player(position, "left", 5)
 
-    # The x position should decrease while y stays the same.
-    assert result == {"x": 95, "y": 100}
+    assert result == {"x": 95, "y": 200}
 
 
 def test_move_player_up():
-    # Start the player at a known position.
-    position = {"x": 100, "y": 100}
+    # Start the player inside the playable area.
+    position = {"x": 100, "y": 200}
 
-    # Move the player upward by 5 pixels.
+    # Move the player up by 5 pixels.
     result = move_player(position, "up", 5)
 
-    # The y position should decrease while x stays the same.
-    assert result == {"x": 100, "y": 95}
+    assert result == {"x": 100, "y": 195}
 
 
 def test_move_player_down():
-    # Start the player at a known position.
-    position = {"x": 100, "y": 100}
+    # Start the player inside the playable area.
+    position = {"x": 100, "y": 200}
 
-    # Move the player downward by 5 pixels.
+    # Move the player down by 5 pixels.
     result = move_player(position, "down", 5)
 
-    # The y position should increase while x stays the same.
-    assert result == {"x": 100, "y": 105}
-
+    assert result == {"x": 100, "y": 205}
+    
 ##------ Boundary Test ------##
 
 def test_player_cannot_move_past_left_boundary():
     # Start the player at the left edge.
-    position = {"x": 0, "y": 100}
+    position = {"x": 0, "y": 200}
 
     # Try to move farther left.
     result = move_player(position, "left", 5)
 
-    # The player should stay at x = 0.
-    assert result == {"x": 0, "y": 100}
+    assert result == {"x": 0, "y": 200}
 
 
 def test_player_cannot_move_past_top_boundary():
-    # Start the player at the top edge.
-    position = {"x": 100, "y": 0}
+    # Start the player directly below the HUD.
+    position = {"x": 100, "y": HUD_HEIGHT}
 
-    # Try to move farther up.
+    # Try to move into the HUD.
     result = move_player(position, "up", 5)
 
-    # The player should stay at y = 0.
-    assert result == {"x": 100, "y": 0}
+    assert result == {"x": 100, "y": HUD_HEIGHT}
 
 
 def test_player_cannot_move_past_right_boundary():
     # Start the player at the farthest valid right position.
-    position = {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 100}
+    position = {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 200}
 
     # Try to move farther right.
     result = move_player(position, "right", 5)
 
-    # The entire player should stay inside the window.
-    assert result == {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 100}
+    assert result == {"x": WINDOW_WIDTH - PLAYER_SIZE, "y": 200}
 
 
 def test_player_cannot_move_past_bottom_boundary():
@@ -99,6 +92,35 @@ def test_player_cannot_move_past_bottom_boundary():
 
     # The entire player should stay inside the window.
     assert result == {"x": 100, "y": WINDOW_HEIGHT - PLAYER_SIZE}
+
+def test_player_cannot_overshoot_hud_boundary():
+    # Start the player slightly below the HUD.
+    position = {"x": 100, "y": HUD_HEIGHT + 2}
+
+    # Attempt to move past the boundary.
+    result = move_player(position, "up", 5)
+
+    assert result == {"x": 100, "y": HUD_HEIGHT}
+
+def test_player_can_move_away_from_hud_boundary():
+    # Start the player directly below the HUD.
+    position = {"x": 100, "y": HUD_HEIGHT}
+
+    # Move the player downward.
+    result = move_player(position, "down", 5)
+
+    assert result == {"x": 100, "y": HUD_HEIGHT + 5}
+
+def test_move_player_does_not_modify_original_position():
+    # Store the original player position.
+    position = {"x": 100, "y": 200}
+
+    # Move the player to the right.
+    result = move_player(position, "right", 5)
+
+    # Verify that the original dictionary remains unchanged.
+    assert position == {"x": 100, "y": 200}
+    assert result == {"x": 105, "y": 200}
 
 
 ##------ Package pickup logic ------##

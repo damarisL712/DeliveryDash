@@ -1,4 +1,4 @@
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, DESTINATION_SIZE
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -18,9 +18,9 @@ def move_player(position, direction, speed):
     # Keep the entire player inside the left and right boundaries.
     x = max(0, min(x, WINDOW_WIDTH - PLAYER_SIZE))
 
-    # Keep the entire player inside the top and bottom boundaries.
-    y = max(0, min(y, WINDOW_HEIGHT - PLAYER_SIZE))
-
+    # Keep the player below the HUD and inside the bottom boundary.
+    y = max(HUD_HEIGHT, min(y, WINDOW_HEIGHT - PLAYER_SIZE))
+    
     # Return a new position dictionary.
     return {"x": x, "y": y}
 
