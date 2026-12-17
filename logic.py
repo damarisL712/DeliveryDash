@@ -1,4 +1,5 @@
-from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED, PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, PLAYER_SPEED
+from constants import PACKAGE_SIZE, DESTINATION_SIZE, HUD_HEIGHT, BUILDINGS
 
 def move_player(position, direction, speed):
     # Copy the current x and y position so the original dictionary is not changed.
@@ -20,9 +21,35 @@ def move_player(position, direction, speed):
 
     # Keep the player below the HUD and inside the bottom boundary.
     y = max(HUD_HEIGHT, min(y, WINDOW_HEIGHT - PLAYER_SIZE))
-    
+
     # Return a new position dictionary.
     return {"x": x, "y": y}
+
+def collides_with_building(position):
+    """Return True if the player overlaps any building."""
+
+    # Check every building in the city.
+    for building in BUILDINGS:
+        x, y, width, height = building
+
+        # Check whether the player overlaps the building horizontally.
+        horizontal_overlap = (
+            position["x"] < x + width
+            and position["x"] + PLAYER_SIZE > x
+        )
+
+        # Check whether the player overlaps the building vertically.
+        vertical_overlap = (
+            position["y"] < y + height
+            and position["y"] + PLAYER_SIZE > y
+        )
+
+        # A collision occurs when both overlaps are true.
+        if horizontal_overlap and vertical_overlap:
+            return True
+
+    # No building collisions were found.
+    return False
 
 def can_pick_up_package(player, package, carrying):
     # Do not allow another pickup if the player already has a package.

@@ -7,6 +7,7 @@ from logic import calculate_average_rating
 from logic import update_time
 from logic import has_won
 from logic import has_lost
+from logic import collides_with_building
 from constants import WINDOW_WIDTH, WINDOW_HEIGHT, PLAYER_SIZE, HUD_HEIGHT
 
 
@@ -122,6 +123,38 @@ def test_move_player_does_not_modify_original_position():
     assert position == {"x": 100, "y": 200}
     assert result == {"x": 105, "y": 200}
 
+##------ Building collision tests ------##
+
+def test_player_collides_inside_building():
+    # Place the player inside the Cafe.
+    position = {"x": 100, "y": 200}
+
+    assert collides_with_building(position) is True
+
+def test_player_does_not_collide_on_road():
+    # Place the player on a vertical road.
+    position = {"x": 375, "y": 200}
+
+    assert collides_with_building(position) is False
+
+def test_player_partially_overlaps_building():
+    # Place the player one pixel inside the Cafe's right edge.
+    position = {"x": 299, "y": 200}
+
+    assert collides_with_building(position) is True
+
+def test_player_touches_building_edge():
+    # Place the player directly beside the Cafe.
+    position = {"x": 300, "y": 200}
+
+    assert collides_with_building(position) is False
+
+
+def test_player_collides_with_last_building():
+    # Place the player inside the Apartments.
+    position = {"x": 950, "y": 680}
+
+    assert collides_with_building(position) is True
 
 ##------ Package pickup logic ------##
 
