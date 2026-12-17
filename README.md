@@ -1,240 +1,198 @@
+
 # Delivery Dash
 
-## Author: Damaris Lubin 
+# Author: Damaris Lubin 
 
-## Project Overview
+## Game Overview
 
-Delivery Dash is a top-down timed delivery game built with Python and Pygame-CE.
+Delivery Dash is a top-down delivery simulation game developed using Python and Pygame-CE. The player navigates a city, collects packages, and delivers them to their corresponding destinations before time runs out.
 
-The player controls a delivery driver who must pick up packages and deliver them to the correct destinations before time runs out. Each completed delivery earns points and receives a star rating based on how efficiently the delivery was completed.
+The game features three progressively challenging levels, moving traffic, police vehicles, building obstacles, multiple-package inventory, weight-based movement, and a driver rating system.
 
-The goal is to complete 5 successful deliveries before the countdown reaches zero while maintaining the highest driver rating possible.
+## Game Objective
 
-This project focuses on building a complete game from the ground up while separating game logic from rendering so that core functionality can be tested independently with Pytest.
+Complete five deliveries per level across three levels, for a total of 15 successful deliveries.
 
----
+Each successful delivery earns 100 points. The maximum possible score is 1,500 points.
 
-## Core Gameplay
-
-The main gameplay loop is:
-
-1. Move around the map using WASD or the arrow keys.
-2. Travel to the active package pickup location.
-3. Pick up the package.
-4. Travel to the correct delivery destination.
-5. Complete the delivery before time runs out.
-6. Earn points and receive a 1–5 star delivery rating.
-7. Begin the next delivery.
-8. Complete 5 deliveries to win the game.
-
----
+The player wins by completing all three levels and loses if a level's timer expires.
 
 
 ## Game Screenshots
 
-### Home Screen
+### Start Screen
 
-![Home Screen](Assets/Homescreen.png)
+![Start Screen](assets/NewHomescreen.png)
 
 ### Gameplay
 
-![Gameplay](Assets/gameplay.png)
-
-## Win and Loss Conditions
-
-### Win Condition
-
-Complete 5 successful deliveries before the timer reaches zero.
-
-### Loss Condition
-
-The timer reaches zero before the player completes all required deliveries.
-
----
-
-## Scoring System
-
-Each successful delivery earns:
+![Gameplay](assets/NewGameplay.png)
 
 
-100 points
+## Gameplay Features
+
+- Three levels with increasing difficulty.
+- Expanded city map with roads, intersections, and buildings.
+- Building collision detection.
+- Multiple-package inventory system.
+- Numbered packages and corresponding delivery destinations.
+- Weight-based movement speed.
+- Moving traffic vehicles.
+- Temporary movement penalties from traffic collisions.
+- Five-second time penalties from police collisions.
+- Driver rating based on delivery efficiency.
+- Cumulative scoring and average driver rating.
+- Start, victory, and game-over screens.
+- Restart functionality.
+
+
+## Level Progression
+
+| Feature | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Required Deliveries | 5 | 5 | 5 |
+| Time Limit | 90 seconds | 80 seconds | 70 seconds |
+| Carrying Capacity | 2 | 3 | 3 |
+| Traffic Vehicles | 1 | 3 | 3 |
+| Police Vehicles | 0 | 0 | 1 |
+
+The player's score and driver ratings carry over between levels. Packages, traffic positions, inventory, and the timer reset when a new level begins.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W or Up Arrow | Move Up |
+| A or Left Arrow | Move Left |
+| S or Down Arrow | Move Down |
+| D or Right Arrow | Move Right |
+| SPACE | Start Game |
+| R | Restart After Winning or Losing |
+| ESC | Quit From Menu or End Screen |
+
+Packages are automatically collected when the player overlaps a pickup location and has available inventory space.
+
+Deliveries are automatically completed when the player reaches the corresponding destination while carrying the correct package.
+
+## Installation and Setup
+
+### Requirements
+
+- Python 3
+- Pygame-CE
+- Pytest
+
+### Create a Virtual Environment
+
+```bash
+python3 -m venv .venv
 ```
 
-The player's score increases after every completed delivery.
+### Activate the Virtual Environment
 
----
+macOS/Linux:
 
-## Driver Rating System
-
-Each completed delivery receives a rating from 1 to 5 stars based on delivery efficiency.
-
-Faster deliveries earn better ratings.
-
-Example:
-
-```
-Delivery 1: ★★★★★
-Delivery 2: ★★★★☆
-Delivery 3: ★★★★★
-
-Overall Driver Rating: 4.7 / 5
+```bash
+source .venv/bin/activate
 ```
 
-The overall driver rating is calculated from all completed delivery ratings.
+Windows:
 
-This system adds another goal beyond simply completing the deliveries: the player is encouraged to finish each route as efficiently as possible.
+```bash
+.venv\Scripts\activate
+```
 
----
+### Install Dependencies
 
-## Planned Features
+```bash
+python -m pip install -r requirements.txt
+```
 
-### Core Features
+### Run the Game
 
-- WASD and arrow-key movement
-- Screen boundary checking
-- Package pickup
-- One package carried at a time
-- Delivery destinations
-- Countdown timer
-- Score tracking
-- Delivery star ratings
-- Overall driver rating
-- Win and loss conditions
-- Start screen
-- Win and game-over screens
-- Pytest unit testing
-
-### Stretch Features
-
-- Buildings and map obstacles
-- Traffic or moving hazards
-- Multiple pickup and delivery locations
-- Increasing difficulty
-- Bonus deliveries
-- Different package values
-- Sound effects
-- Animated player and package sprites
-- High-score saving
-- Improved city-style map graphics
-
----
+```bash
+python main.py
+```
 
 ## Project Architecture
 
+The project separates gameplay logic from graphical rendering to improve maintainability and allow independent unit testing.
+
+| File | Responsibility |
+|---|---|
+| main.py | Main game loop, player input, game states, and level progression |
+| constants.py | Game dimensions, building locations, level settings, and gameplay configuration |
+| logic.py | Movement, collision detection, package handling, scoring, ratings, timers, and level rules |
+| graphics.py | City map, player, packages, destinations, vehicles, and HUD rendering |
+| screens.py | Start, game-over, and victory screens |
+| test_logic.py | Pytest unit tests for core gameplay mechanics |
+| requirements.txt | Project dependencies |
+| assets/ | Game images and graphical assets |
+| README.md | Project documentation |
+
+Core gameplay rules are separated from Pygame rendering so they can be tested independently.
+
+## Testing
+
+The project uses Pytest to verify gameplay logic and edge cases.
+
+Run the complete test suite using:
+
+```bash
+python -m pytest -v
 ```
-DeliveryDash/
-│
-├── main.py
-├── constants.py
-├── logic.py
-├── graphics.py
-├── screens.py
-├── test_logic.py
-├── requirements.txt
-└── README.md
-```
 
-### `main.py`
+The test suite covers:
 
-Runs the main Pygame game loop.
+- Player movement in all four directions.
+- Window and HUD boundaries.
+- Building collision detection.
+- Movement restrictions around buildings.
+- Package pickup and inventory capacity.
+- Package delivery and destination matching.
+- Multiple-package handling.
+- Weight-based movement speed.
+- Traffic movement and screen wrapping.
+- Vehicle collision detection.
+- Traffic slowdown calculations.
+- Police time penalties.
+- Score calculations.
+- Driver rating calculations.
+- Average rating calculations.
+- Timer accuracy at the logic-function level.
+- Invalid inputs and boundary conditions.
+- Level settings and progression rules.
+- Win and loss conditions.
 
-Responsibilities include:
+## Presentation 2 Feedback and Improvements
 
-- Initializing Pygame
-- Processing keyboard input
-- Managing the active game session
-- Connecting game logic with rendering
-- Updating the display each frame
+During the prototype presentation, feedback was provided to improve the game's complexity, difficulty, and overall gameplay experience.
 
----
+| Feedback | Implementation |
+|---|---|
+| Add obstacles | Buildings now prevent player movement through them. |
+| Add traffic and vehicles | Moving vehicles travel throughout the city and temporarily slow the player after collisions. |
+| Add a police system | Police vehicles appear in Level 3 and deduct five seconds after a collision. |
+| Add a level system | Three levels introduce increasing difficulty, shorter timers, and additional traffic. |
+| Expand the map and provide different routes | The city was expanded to include additional buildings, roads, and intersections. |
+| Allow multiple packages | Players can carry multiple packages and choose their delivery order. |
+| Reduce speed based on carried packages | Movement speed decreases as the number of carried packages increases. |
 
-### `constants.py`
+The police system uses collision-based time penalties rather than a full police pursuit system to keep the mechanic manageable within the project's scope.
 
-Stores fixed game settings used throughout the project.
+The three levels reuse the same city layout while increasing gameplay difficulty through traffic, carrying capacity, and time restrictions.
 
-Examples include:
+## Previous Presentation Feedback
 
-- Window width and height
-- Frames per second
-- Player speed
-- Starting timer value
-- Delivery goal
-- Points per delivery
-- Colors
+A driver rating system was implemented in response to earlier presentation feedback. Players receive a rating from one to five based on how efficiently they complete individual deliveries.
 
-Keeping these values in one location makes the project easier to maintain and adjust.
+The overall driver rating is calculated using the average of all completed delivery ratings.
 
----
+## Version Control
 
-### `logic.py`
+Git and GitHub were used throughout development to track incremental changes, gameplay improvements, bug fixes, documentation, and unit tests.
 
-Contains the pure game logic.
-
-This file does not handle Pygame drawing.
-
-Planned logic includes:
-
-- Player movement
-- Boundary checking
-- Package pickup
-- Delivery validation
-- Score calculations
-- Delivery star ratings
-- Average driver rating
-- Timer updates
-- Win conditions
-- Loss conditions
-
-Separating this logic from Pygame allows the game rules to be tested independently using Pytest.
-
----
-
-### `graphics.py`
-
-Handles all visual rendering during gameplay.
-
-Responsibilities include drawing:
-
-- Player
-- Packages
-- Delivery destinations
-- Map
-- Score
-- Timer
-- Driver rating
-
----
-
-### `screens.py`
-
-Handles screens outside the main gameplay loop.
-
-Examples include:
-
-- Start screen
-- Instructions screen
-- Win screen
-- Game-over screen
-
----
-
-### `test_logic.py`
-
-Contains the Pytest test suite for the pure functions in `logic.py`.
-
-Testing includes both normal behavior and edge cases such as:
-
-- Movement at screen boundaries
-- Attempting to pick up a package while already carrying one
-- Delivering to the wrong destination
-- Timer reaching exactly zero
-- Rating threshold boundaries
-- Empty driver-rating history
-- Win and loss threshold conditions
-
----
-
-## Technologies
+## Technologies Used
 
 - Python
 - Pygame-CE
@@ -243,7 +201,7 @@ Testing includes both normal behavior and edge cases such as:
 - GitHub
 - Visual Studio Code
 
----
+
 
 
 
