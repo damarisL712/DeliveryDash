@@ -1,5 +1,5 @@
 import pygame
-from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH
+from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH, WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT
 
 
 # Load the player image.
@@ -332,108 +332,78 @@ def draw_city_background(screen):
     # Fill the background with grass.
     screen.fill((120, 180, 110))
 
-    # Draw a horizontal road across the city.
-    pygame.draw.rect(
-        screen,
-        (70, 70, 70),
-        (0, 230, 800, 140)
-    )
-
-    # Draw a vertical road through the city.
-    pygame.draw.rect(
-        screen,
-        (70, 70, 70),
-        (330, 0, 140, 600)
-    )
-
-    # Draw sidewalks beside the horizontal road.
-    pygame.draw.rect(
-        screen,
-        (180, 180, 180),
-        (0, 210, 800, 20)
-    )
-
-    pygame.draw.rect(
-        screen,
-        (180, 180, 180),
-        (0, 370, 800, 20)
-    )
-
-    # Draw sidewalks beside the vertical road.
-    pygame.draw.rect(
-        screen,
-        (180, 180, 180),
-        (310, 0, 20, 600)
-    )
-
-    pygame.draw.rect(
-        screen,
-        (180, 180, 180),
-        (470, 0, 20, 600)
-    )
-
-    # Draw road lane markings.
-    for x in range(20, 800, 80):
+    # Draw sidewalks for the vertical roads.
+    for x in [340, 740]:
         pygame.draw.rect(
             screen,
-            (240, 220, 80),
-            (x, 295, 40, 6)
+            (180, 180, 180),
+            (x, HUD_HEIGHT, 120, WINDOW_HEIGHT - HUD_HEIGHT)
         )
 
-    for y in range(20, 600, 80):
+    # Draw sidewalks for the horizontal roads.
+    for y in [290, 515]:
         pygame.draw.rect(
             screen,
-            (240, 220, 80),
-            (397, y, 6, 40)
+            (180, 180, 180),
+            (0, y, WINDOW_WIDTH, 120)
         )
 
+    # Draw the two vertical roads.
+    for x in [350, 750]:
+        pygame.draw.rect(
+            screen,
+            (70, 70, 70),
+            (x, HUD_HEIGHT, 100, WINDOW_HEIGHT - HUD_HEIGHT)
+        )
 
-    # Draw different buildings around the city.
-    draw_building(
-        screen,
-        40,
-        135,
-        180,
-        65,
-        (180, 120, 80),
-        "CAFE"
-    )
+    # Draw the two horizontal roads.
+    for y in [300, 525]:
+        pygame.draw.rect(
+            screen,
+            (70, 70, 70),
+            (0, y, WINDOW_WIDTH, 100)
+        )
 
-    draw_building(
-        screen,
-        540,
-        135,
-        180,
-        65,
-        (110, 145, 190),
-        "MARKET"
-    )
+    # Draw horizontal road markings.
+    for y in [347, 572]:
+        for x in range(20, WINDOW_WIDTH - 40, 80):
+            pygame.draw.rect(
+                screen,
+                (240, 220, 80),
+                (x, y, 40, 6)
+            )
 
-    draw_building(
-        screen,
-        40,
-        420,
-        180,
-        140,
-        (175, 130, 105),
-        "SHOP"
-    )
+    # Draw vertical road markings.
+    for x in [397, 797]:
+        for y in range(HUD_HEIGHT + 20, WINDOW_HEIGHT - 40, 80):
+            pygame.draw.rect(
+                screen,
+                (240, 220, 80),
+                (x, y, 6, 40)
+            )
 
-    draw_building(
-        screen,
-        540,
-        420,
-        180,
-        140,
-        (120, 155, 125),
-        "OFFICE"
-    )
+    # Draw buildings in the top row.
+    draw_building(screen, 60, 150, 240, 125, (180, 125, 85), "CAFE")
+    draw_building(screen, 480, 150, 240, 125, (110, 150, 190), "MARKET")
+    draw_building(screen, 890, 150, 240, 125, (190, 155, 110), "BAKERY")
 
-    # Draw trees around the map.
-    draw_tree(screen, 250, 60)
-    draw_tree(screen, 500, 80)
-    draw_tree(screen, 250, 460)
-    draw_tree(screen, 500, 470)
+    # Draw buildings in the middle row.
+    draw_building(screen, 60, 410, 240, 100, (175, 135, 115), "SHOP")
+    draw_building(screen, 480, 410, 240, 100, (180, 110, 110), "RESTAURANT")
+    draw_building(screen, 890, 410, 240, 100, (120, 155, 130), "OFFICE")
+
+    # Draw buildings in the bottom row.
+    draw_building(screen, 60, 645, 240, 125, (150, 140, 180), "PHARMACY")
+    draw_building(screen, 480, 645, 240, 125, (140, 145, 155), "WAREHOUSE")
+    draw_building(screen, 890, 645, 240, 125, (185, 165, 135), "APARTMENTS")
+
+    # Draw trees around the city.
+    draw_tree(screen, 10, 180)
+    draw_tree(screen, 10, 435)
+    draw_tree(screen, 10, 680)
+    draw_tree(screen, 1150, 180)
+    draw_tree(screen, 1150, 435)
+    draw_tree(screen, 1150, 680)
 
 def draw_building(screen, x, y, width, height, color, label=""):
     # Draw the main building.

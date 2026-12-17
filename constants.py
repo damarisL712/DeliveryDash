@@ -1,6 +1,9 @@
-# Window dimensions.
-WINDOW_WIDTH = 800
-WINDOW_HEIGHT = 600
+# Expanded window dimensions for the final game.
+WINDOW_WIDTH = 1200
+WINDOW_HEIGHT = 800
+
+# Height of the HUD at the top of the screen.
+HUD_HEIGHT = 125
 
 # Player size.
 PLAYER_SIZE = 30
