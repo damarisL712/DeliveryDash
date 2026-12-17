@@ -19,24 +19,24 @@ def main():
     clock = pygame.time.Clock()
 
     # Set the player's starting position.
-    player = {"x": 100, "y": 180}
+    player = {"x": 375, "y": 200}
 
-    # Store the package pickup locations.
+    # Store the package pickup locations around the expanded city.
     package_locations = [
-        {"x": 125, "y": 500},   
-        {"x": 610, "y": 170},   
-        {"x": 120, "y": 170},   
-        {"x": 610, "y": 500},   
-        {"x": 360, "y": 300}    
+        {"x": 160, "y": 320},   # Cafe
+        {"x": 580, "y": 320},   # Market
+        {"x": 990, "y": 320},   # Bakery
+        {"x": 160, "y": 550},   # Shop
+        {"x": 580, "y": 550}    # Restaurant
     ]
 
-    # Different delivery destinations around the city.
+    # Store the delivery destinations around the expanded city.
     destination_locations = [
-        {"x": 610, "y": 500},   
-        {"x": 120, "y": 500},   
-        {"x": 610, "y": 170},   
-        {"x": 120, "y": 170},   
-        {"x": 610, "y": 500}    
+        {"x": 990, "y": 550},   # Office
+        {"x": 160, "y": 600},   # Pharmacy
+        {"x": 580, "y": 600},   # Warehouse
+        {"x": 990, "y": 600},   # Apartments
+        {"x": 160, "y": 320}    # Cafe
     ]
 
     # Start with the first delivery.
@@ -140,7 +140,7 @@ def main():
             # Restart the game with R.
             if keys[pygame.K_r]:
                 # Reset the player position.
-                player = {"x": 100, "y": 100}
+                player = {"x": 375, "y": 200}
 
                 # Start again with the first delivery.
                 current_delivery = 0
@@ -185,7 +185,7 @@ def main():
 
             # Restart the game with R.
             if keys[pygame.K_r]:
-                player = {"x": 100, "y": 100}
+                player = {"x": 375, "y": 200}
 
                 current_delivery = 0
                 package = package_locations[current_delivery]
@@ -318,9 +318,6 @@ def main():
         # Draw the active destination and its label.
         draw_destination(screen, destination)
         draw_destination_label(screen, destination)
-
-        # Draw the delivery destination.
-        draw_destination(screen, destination)   
 
         # Draw the player's score and delivery progress.
         draw_hud(screen, score, deliveries_completed, time_remaining, average_rating, carrying)
