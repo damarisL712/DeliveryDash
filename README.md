@@ -204,8 +204,6 @@ Git and GitHub were used throughout development to track incremental changes, ga
 
 
 
-
-
 obstacles - traffic, police system, vehicles
 
 level system after a few rounds
