@@ -23,3 +23,21 @@ PLAYER_SIZE = 60
 # Player sprite size.
 PLAYER_SPRITE_WIDTH = 80
 PLAYER_SPRITE_HEIGHT = 80
+
+# Building positions and dimensions (x, y, width, height).
+BUILDINGS = [
+    # Top row of buildings.
+    (60, 150, 240, 125),     # Cafe
+    (480, 150, 240, 125),    # Market
+    (890, 150, 240, 125),    # Bakery
+
+    # Middle row of buildings.
+    (60, 410, 240, 100),     # Shop
+    (480, 410, 240, 100),    # Restaurant
+    (890, 410, 240, 100),    # Office
+
+    # Bottom row of buildings.
+    (60, 645, 240, 125),     # Pharmacy
+    (480, 645, 240, 125),    # Warehouse
+    (890, 645, 240, 125)     # Apartments
+]

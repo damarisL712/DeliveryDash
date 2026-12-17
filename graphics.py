@@ -1,6 +1,6 @@
 import pygame
-from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH, WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT
-
+from constants import PLAYER_SIZE, PLAYER_SPRITE_HEIGHT, PLAYER_SPRITE_WIDTH
+from constants import WINDOW_WIDTH, WINDOW_HEIGHT, HUD_HEIGHT, BUILDINGS 
 
 # Load the player image.
 player_image = pygame.image.load(
@@ -383,20 +383,25 @@ def draw_city_background(screen):
                 (x, y, 6, 40)
             )
 
-    # Draw buildings in the top row.
-    draw_building(screen, 60, 150, 240, 125, (180, 125, 85), "CAFE")
-    draw_building(screen, 480, 150, 240, 125, (110, 150, 190), "MARKET")
-    draw_building(screen, 890, 150, 240, 125, (190, 155, 110), "BAKERY")
+    # Store the names and colors of the buildings.
+    building_details = [
+        ("CAFE", (180, 125, 85)),
+        ("MARKET", (110, 150, 190)),
+        ("BAKERY", (190, 155, 110)),
+        ("SHOP", (175, 135, 115)),
+        ("RESTAURANT", (180, 110, 110)),
+        ("OFFICE", (120, 155, 130)),
+        ("PHARMACY", (150, 140, 180)),
+        ("WAREHOUSE", (140, 145, 155)),
+        ("APARTMENTS", (185, 165, 135))
+    ]
 
-    # Draw buildings in the middle row.
-    draw_building(screen, 60, 410, 240, 100, (175, 135, 115), "SHOP")
-    draw_building(screen, 480, 410, 240, 100, (180, 110, 110), "RESTAURANT")
-    draw_building(screen, 890, 410, 240, 100, (120, 155, 130), "OFFICE")
+    # Draw each building using its stored position and dimensions.
+    for i in range(len(BUILDINGS)):
+        x, y, width, height = BUILDINGS[i]
+        name, color = building_details[i]
 
-    # Draw buildings in the bottom row.
-    draw_building(screen, 60, 645, 240, 125, (150, 140, 180), "PHARMACY")
-    draw_building(screen, 480, 645, 240, 125, (140, 145, 155), "WAREHOUSE")
-    draw_building(screen, 890, 645, 240, 125, (185, 165, 135), "APARTMENTS")
+        draw_building(screen, x, y, width, height, color, name)
 
     # Draw trees around the city.
     draw_tree(screen, 10, 180)
