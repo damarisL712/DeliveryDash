@@ -115,9 +115,6 @@ def main():
     # Each delivery starts with 30 seconds for rating purposes.
     delivery_time_limit = 30
 
-    # Remember when the current delivery started.
-    delivery_start_time = pygame.time.get_ticks()
-
     # Track whether the game has started.
     game_started = False
 
@@ -147,9 +144,6 @@ def main():
 
                 # Start the game timer when gameplay begins.
                 last_timer_update = pygame.time.get_ticks()
-
-                # Start timing the first delivery.
-                delivery_start_time = pygame.time.get_ticks()
 
             # Quit the game with ESC.
             if keys[pygame.K_ESCAPE]:
@@ -220,7 +214,7 @@ def main():
             continue
 
 
-        # Show the win screen after all five deliveries are completed.
+        # Show the win screen after all three levels are completed.
         if game_won:
             draw_win_screen(screen, score, total_deliveries, average_rating)
             pygame.display.flip()
@@ -247,13 +241,15 @@ def main():
                 slowed_until = 0
                 collision_cooldown_until = 0
 
-                current_delivery = 0
-                package = package_locations[current_delivery]
-                destination = destination_locations[current_delivery]
+                # Reset all packages and remove previous pickup times.
+                available_packages = []
+                for package in packages:
+                    package.pop("picked_up_at", None)
+                    available_packages.append(package)
 
-                carrying = False
-                package_available = True
-
+                # Reset the player's inventory and completed packages.
+                carried_packages = []
+                delivered_packages = []
                 deliveries_completed = 0
                 score = 0
 
@@ -264,8 +260,9 @@ def main():
                 ratings = []
                 average_rating = 0.0
 
-                # Restart the individual delivery timer.
-                delivery_start_time = pygame.time.get_ticks()
+                # Reset the delivery notification.
+                delivery_message = ""
+                delivery_message_start = 0
 
                 game_won = False
                 game_over = False
@@ -432,9 +429,10 @@ def main():
             last_timer_update += elapsed_seconds * 1000
 
 
-        # Show the game over screen until the player restarts or quits.
-        if has_lost(time_remaining) and not game_won:
+        # End gameplay immediately when time expires.
+        if has_lost(time_remaining):
             game_over = True
+            continue
 
         # Draw the city background.
         draw_city_background(screen)

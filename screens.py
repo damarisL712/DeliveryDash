@@ -4,319 +4,161 @@ from constants import WINDOW_WIDTH
 
 
 def draw_game_over_screen(screen, score, deliveries_completed):
-    # Fill the screen with the same dark navy background.
+    """Display the game-over screen and the player's final statistics."""
+
+    # Fill the screen with a dark navy background.
     screen.fill((23, 47, 79))
 
-    # Create fonts for the game over screen.
+    # Create fonts.
     title_font = pygame.font.Font(None, 72)
     info_font = pygame.font.Font(None, 34)
     button_font = pygame.font.Font(None, 30)
 
-    # Create the game over title.
-    title_text = title_font.render(
-        "GAME OVER",
-        True,
-        (255, 165, 0)
-    )
-
-    # Center the title.
-    title_rect = title_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 100)
-    )
-
-    # Draw the title.
+    # Display the game-over title.
+    title_text = title_font.render("GAME OVER", True, (255, 165, 0))
+    title_rect = title_text.get_rect(center=(WINDOW_WIDTH // 2, 150))
     screen.blit(title_text, title_rect)
 
-    # Create the message explaining why the game ended.
-    message_text = info_font.render(
-        "Time ran out!",
-        True,
-        (255, 255, 255)
-    )
-
-    message_rect = message_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 185)
-    )
-
+    # Explain why the game ended.
+    message_text = info_font.render("Time ran out!", True, (255, 255, 255))
+    message_rect = message_text.get_rect(center=(WINDOW_WIDTH // 2, 235))
     screen.blit(message_text, message_rect)
 
-    # Create the final score text.
-    score_text = info_font.render(
-        f"Final Score: {score}",
-        True,
-        (255, 255, 255)
-    )
-
-    score_rect = score_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 245)
-    )
-
+    # Display the final score.
+    score_text = info_font.render(f"Final Score: {score}", True, (255, 255, 255))
+    score_rect = score_text.get_rect(center=(WINDOW_WIDTH // 2, 315))
     screen.blit(score_text, score_rect)
 
-    # Create the completed deliveries text.
-    deliveries_text = info_font.render(
-        f"Deliveries Completed: {deliveries_completed}/5",
-        True,
-        (255, 255, 255)
-    )
-
-    deliveries_rect = deliveries_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 295)
-    )
-
+    # Display total deliveries across all levels.
+    deliveries_text = info_font.render(f"Deliveries Completed: {deliveries_completed}/15", True, (255, 255, 255))
+    deliveries_rect = deliveries_text.get_rect(center=(WINDOW_WIDTH // 2, 365))
     screen.blit(deliveries_text, deliveries_rect)
 
-    # Create the restart button.
-    restart_button = pygame.Rect(
-        WINDOW_WIDTH // 2 - 140,
-        385,
-        280,
-        60
-    )
+    # Draw the restart button.
+    restart_button = pygame.Rect(WINDOW_WIDTH // 2 - 160, 460, 320, 60)
+    pygame.draw.rect(screen, (255, 165, 0), restart_button, border_radius=15)
 
-    pygame.draw.rect(
-        screen,
-        (255, 165, 0),
-        restart_button,
-        border_radius=15
-    )
-
-    # Create restart text.
-    restart_text = button_font.render(
-        "Press R to Try Again",
-        True,
-        (20, 35, 55)
-    )
-
-    restart_rect = restart_text.get_rect(
-        center=restart_button.center
-    )
-
+    # Display restart instructions.
+    restart_text = button_font.render("Press R to Try Again", True, (20, 35, 55))
+    restart_rect = restart_text.get_rect(center=restart_button.center)
     screen.blit(restart_text, restart_rect)
 
-    # Create quit text.
-    quit_text = button_font.render(
-        "Press ESC to Quit",
-        True,
-        (180, 190, 200)
-    )
-
-    quit_rect = quit_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 500)
-    )
-
+    # Display quit instructions.
+    quit_text = button_font.render("Press ESC to Quit", True, (180, 190, 200))
+    quit_rect = quit_text.get_rect(center=(WINDOW_WIDTH // 2, 580))
     screen.blit(quit_text, quit_rect)
 
+
 def draw_win_screen(screen, score, deliveries_completed, average_rating):
-    # Fill the screen with the same dark navy background.
+    """Display the victory screen after completing all three levels."""
+
+    # Fill the screen with a dark navy background.
     screen.fill((23, 47, 79))
 
-    # Create fonts for the win screen.
+    # Create fonts.
     title_font = pygame.font.Font(None, 72)
     info_font = pygame.font.Font(None, 34)
     button_font = pygame.font.Font(None, 30)
 
-    # Create the win title.
-    title_text = title_font.render(
-        "YOU WIN!",
-        True,
-        (255, 165, 0)
-    )
-
-    # Center the title.
-    title_rect = title_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 100)
-    )
-
-    # Draw the title.
+    # Display the victory title.
+    title_text = title_font.render("YOU WIN!", True, (255, 165, 0))
+    title_rect = title_text.get_rect(center=(WINDOW_WIDTH // 2, 150))
     screen.blit(title_text, title_rect)
 
-    # Create the final score text.
-    score_text = info_font.render(
-        f"Final Score: {score}",
-        True,
-        (255, 255, 255)
-    )
+    # Congratulate the player.
+    message_text = info_font.render("Congratulations! You completed all three levels!", True, (255, 255, 255))
+    message_rect = message_text.get_rect(center=(WINDOW_WIDTH // 2, 235))
+    screen.blit(message_text, message_rect)
 
-    score_rect = score_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 210)
-    )
-
+    # Display the final score.
+    score_text = info_font.render(f"Final Score: {score}", True, (255, 255, 255))
+    score_rect = score_text.get_rect(center=(WINDOW_WIDTH // 2, 315))
     screen.blit(score_text, score_rect)
 
-    # Create the completed deliveries text.
-    deliveries_text = info_font.render(
-        f"Deliveries Completed: {deliveries_completed}/5",
-        True,
-        (255, 255, 255)
-    )
-
-    deliveries_rect = deliveries_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 260)
-    )
-
+    # Display total completed deliveries.
+    deliveries_text = info_font.render(f"Deliveries Completed: {deliveries_completed}/15", True, (255, 255, 255))
+    deliveries_rect = deliveries_text.get_rect(center=(WINDOW_WIDTH // 2, 365))
     screen.blit(deliveries_text, deliveries_rect)
 
-    # Create the driver rating text.
-    rating_text = info_font.render(
-        f"Driver Rating: {average_rating}/5",
-        True,
-        (255, 255, 255)
-    )
-
-    rating_rect = rating_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 310)
-    )
-
+    # Display the average driver rating.
+    rating_text = info_font.render(f"Driver Rating: {average_rating:.2f}/5", True, (255, 215, 0))
+    rating_rect = rating_text.get_rect(center=(WINDOW_WIDTH // 2, 415))
     screen.blit(rating_text, rating_rect)
 
-    # Create the restart button.
-    restart_button = pygame.Rect(
-        WINDOW_WIDTH // 2 - 140,
-        390,
-        280,
-        60
-    )
+    # Draw the restart button.
+    restart_button = pygame.Rect(WINDOW_WIDTH // 2 - 160, 500, 320, 60)
+    pygame.draw.rect(screen, (255, 165, 0), restart_button, border_radius=15)
 
-    pygame.draw.rect(
-        screen,
-        (255, 165, 0),
-        restart_button,
-        border_radius=15
-    )
-
-    # Create restart text.
-    restart_text = button_font.render(
-        "Press R to Play Again",
-        True,
-        (20, 35, 55)
-    )
-
-    restart_rect = restart_text.get_rect(
-        center=restart_button.center
-    )
-
+    # Display restart instructions.
+    restart_text = button_font.render("Press R to Play Again", True, (20, 35, 55))
+    restart_rect = restart_text.get_rect(center=restart_button.center)
     screen.blit(restart_text, restart_rect)
 
-    # Create quit text.
-    quit_text = button_font.render(
-        "Press ESC to Quit",
-        True,
-        (180, 190, 200)
-    )
-
-    quit_rect = quit_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 500)
-    )
-
+    # Display quit instructions.
+    quit_text = button_font.render("Press ESC to Quit", True, (180, 190, 200))
+    quit_rect = quit_text.get_rect(center=(WINDOW_WIDTH // 2, 620))
     screen.blit(quit_text, quit_rect)
 
 
 def draw_start_screen(screen):
+    """Display the game title, controls, objectives, and gameplay instructions."""
+
     # Fill the screen with a dark navy background.
     screen.fill((23, 47, 79))
 
-    # Create fonts for the title and instructions.
+    # Create fonts.
     title_font = pygame.font.Font(None, 72)
     subtitle_font = pygame.font.Font(None, 30)
     instruction_font = pygame.font.Font(None, 28)
     button_font = pygame.font.Font(None, 32)
 
-    # Create the title.
-    title_text = title_font.render(
-        "DELIVERY DASH",
-        True,
-        (255, 165, 0)
-    )
-
-    # Center the title.
-    title_rect = title_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 110)
-    )
-
-    # Draw the title.
+    # Display the game title.
+    title_text = title_font.render("DELIVERY DASH", True, (255, 165, 0))
+    title_rect = title_text.get_rect(center=(WINDOW_WIDTH // 2, 90))
     screen.blit(title_text, title_rect)
 
-    # Create the subtitle.
-    subtitle_text = subtitle_font.render(
-        "Pick up packages, deliver quickly, and earn a high driver rating!",
-        True,
-        (255, 255, 255)
-    )
-
-    # Center the subtitle.
-    subtitle_rect = subtitle_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 170)
-    )
-
-    # Draw the subtitle.
+    # Display the game subtitle.
+    subtitle_text = subtitle_font.render("Pick up packages, deliver quickly, and earn a high driver rating!", True, (255, 255, 255))
+    subtitle_rect = subtitle_text.get_rect(center=(WINDOW_WIDTH // 2, 150))
     screen.blit(subtitle_text, subtitle_rect)
 
-    # Create movement instructions.
-    movement_text = instruction_font.render(
-        "Move with WASD or Arrow Keys",
-        True,
-        (220, 220, 220)
-    )
+    # Display the instructions heading.
+    heading_text = subtitle_font.render("HOW TO PLAY", True, (255, 165, 0))
+    heading_rect = heading_text.get_rect(center=(WINDOW_WIDTH // 2, 215))
+    screen.blit(heading_text, heading_rect)
 
-    movement_rect = movement_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 260)
-    )
+    # Store the gameplay instructions.
+    instructions = [
+        "Move with WASD or Arrow Keys.",
+        "Complete 5 deliveries per level across 3 levels.",
+        "Match numbered packages to their corresponding destinations.",
+        "Carry multiple packages, but remember that extra weight slows you down.",
+        "Navigate around buildings and avoid moving traffic.",
+        "Traffic collisions temporarily reduce your movement speed.",
+        "Police collisions deduct 5 seconds from your timer.",
+        "Complete all 15 deliveries before the level timers expire!"
+    ]
 
-    screen.blit(movement_text, movement_rect)
+    # Display each instruction with consistent spacing.
+    y_position = 260
 
-    # Create delivery instructions.
-    delivery_text = instruction_font.render(
-        "Complete 5 deliveries before time runs out",
-        True,
-        (220, 220, 220)
-    )
+    for instruction in instructions:
+        instruction_text = instruction_font.render(instruction, True, (220, 220, 220))
+        instruction_rect = instruction_text.get_rect(center=(WINDOW_WIDTH // 2, y_position))
+        screen.blit(instruction_text, instruction_rect)
 
-    delivery_rect = delivery_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 300)
-    )
+        y_position += 35
 
-    screen.blit(delivery_text, delivery_rect)
+    # Draw the start button.
+    start_button = pygame.Rect(WINDOW_WIDTH // 2 - 160, 580, 320, 60)
+    pygame.draw.rect(screen, (255, 165, 0), start_button, border_radius=15)
 
-    # Draw the start button background.
-    start_button = pygame.Rect(
-        WINDOW_WIDTH // 2 - 140,
-        380,
-        280,
-        60
-    )
-
-    pygame.draw.rect(
-        screen,
-        (255, 165, 0),
-        start_button,
-        border_radius=15
-    )
-
-    # Create the start button text.
-    start_text = button_font.render(
-        "Press SPACE to Start",
-        True,
-        (20, 35, 55)
-    )
-
-    start_rect = start_text.get_rect(
-        center=start_button.center
-    )
-
-    # Draw the start button text.
+    # Display start instructions.
+    start_text = button_font.render("Press SPACE to Start", True, (20, 35, 55))
+    start_rect = start_text.get_rect(center=start_button.center)
     screen.blit(start_text, start_rect)
 
-    # Create the quit instruction.
-    quit_text = instruction_font.render(
-        "Press ESC to Quit",
-        True,
-        (180, 190, 200)
-    )
-
-    quit_rect = quit_text.get_rect(
-        center=(WINDOW_WIDTH // 2, 480)
-    )
-
-    # Draw the quit instruction.
+    # Display quit instructions.
+    quit_text = instruction_font.render("Press ESC to Quit", True, (180, 190, 200))
+    quit_rect = quit_text.get_rect(center=(WINDOW_WIDTH // 2, 690))
     screen.blit(quit_text, quit_rect)
